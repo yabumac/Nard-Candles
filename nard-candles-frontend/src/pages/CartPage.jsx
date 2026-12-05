@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { apiUrl, resolveMediaUrl } from '../config/api';
 import './CartPage.css';
 
 const CartPage = () => {
@@ -15,7 +16,7 @@ const CartPage = () => {
   const fetchCartItems = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/cart?user_id=${userId}`);
+      const response = await fetch(apiUrl(`api/cart?user_id=${userId}`));
       
       if (!response.ok) {
         throw new Error('Failed to fetch cart items');
@@ -36,7 +37,7 @@ const CartPage = () => {
     if (newQuantity < 1) return;
     
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/cart/update`, {
+      const response = await fetch(apiUrl('api/cart/update'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -64,7 +65,7 @@ const CartPage = () => {
 
   const handleRemoveItem = async (itemId) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/cart/remove`, {
+      const response = await fetch(apiUrl('api/cart/remove'), {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -93,7 +94,7 @@ const CartPage = () => {
 
   const handleCheckout = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/checkout', {
+      const response = await fetch(apiUrl('api/checkout'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -159,7 +160,7 @@ const CartPage = () => {
           <div key={item.id} className="cart-item">
             <div className="item-image">
               {item.image_url ? (
-                <img src={item.image_url} alt={item.product_name} />
+                <img src={resolveMediaUrl(item.image_url)} alt={item.product_name} />
               ) : (
                 <div className="placeholder-image">No Image</div>
               )}

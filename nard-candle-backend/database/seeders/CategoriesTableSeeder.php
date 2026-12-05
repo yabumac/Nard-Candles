@@ -9,10 +9,14 @@ class CategoriesTableSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('categories')->insert([
-            ['name' => 'Scented'],
-            ['name' => 'Unscented'],
-            // Add more sample categories as needed
-        ]);
+        foreach (['Scented', 'Unscented'] as $name) {
+            if (!DB::table('categories')->where('name', $name)->exists()) {
+                DB::table('categories')->insert([
+                    'name' => $name,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        }
     }
 }

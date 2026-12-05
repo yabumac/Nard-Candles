@@ -4,6 +4,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PaymentDebug from '../components/PaymentDebug';
 import { motion, AnimatePresence } from 'framer-motion';
+import { apiUrl } from '../config/api';
 import './MyCart.css';
 
 const MyCart = () => {
@@ -76,7 +77,7 @@ const MyCart = () => {
         try {
             console.log('Fetching cart items');
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://127.0.0.1:8000/api/cart`, {
+            const response = await fetch(apiUrl('api/cart'), {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -108,7 +109,7 @@ const MyCart = () => {
         
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://127.0.0.1:8000/api/cart/update`, {
+            const response = await fetch(apiUrl('api/cart/update'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -138,7 +139,7 @@ const MyCart = () => {
     const removeItem = async (itemId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://127.0.0.1:8000/api/cart/remove`, {
+            const response = await fetch(apiUrl('api/cart/remove'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -163,8 +164,8 @@ const MyCart = () => {
     const clearCart = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://127.0.0.1:8000/api/cart/clear`, {
-                method: 'DELETE',
+            const response = await fetch(apiUrl('api/cart/clear'), {
+                method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -238,13 +239,13 @@ const MyCart = () => {
             
             setDebugPayload({
                 requestInfo: {
-                    url: 'http://127.0.0.1:8000/api/initiate-payment',
+                    url: apiUrl('api/initiate-payment'),
                     ...requestConfig
                 },
                 userInfo
             });
             
-            const response = await fetch('http://127.0.0.1:8000/api/initiate-payment', {
+            const response = await fetch(apiUrl('api/initiate-payment'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

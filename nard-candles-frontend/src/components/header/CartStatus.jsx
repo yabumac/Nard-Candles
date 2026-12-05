@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './CartStatus.css';
 
 const CartStatus = () => {
@@ -13,7 +14,7 @@ const CartStatus = () => {
         const fetchCartCount = async () => {
             setIsLoading(true);
             try {
-                const response = await fetch(`http://127.0.0.1:8000/api/cart?user_id=${userId}`);
+                const response = await fetch(apiUrl(`api/cart?user_id=${userId}`));
                 if (!response.ok) {
                     throw new Error('Failed to fetch cart data');
                 }

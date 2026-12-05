@@ -4,8 +4,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faBoxOpen, faClipboardList, faBlog, faPhone, faInfoCircle, faUser, faSignInAlt, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/AuthContext';
 import LoginModal from '../auth/LoginModal';
-import './Header.css';
+import './header.css';
 import logo from '../../assets/logo.png';
+import { apiUrl, resolveMediaUrl } from '../../config/api';
 import PropTypes from 'prop-types';
 
 const Header = ({ cartProducts = [] }) => {
@@ -24,7 +25,7 @@ const Header = ({ cartProducts = [] }) => {
       
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`http://127.0.0.1:8000/api/cart`, {
+        const response = await fetch(apiUrl('api/cart'), {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -150,7 +151,7 @@ const Header = ({ cartProducts = [] }) => {
             <div className="profile-section" onClick={(e) => e.stopPropagation()}>
               <div className="profile-icon" onClick={toggleProfile}>
                 {user.avatar ? (
-                  <img src={user.avatar} alt="Profile" className="profile-img" />
+                  <img src={resolveMediaUrl(user.avatar, logo)} alt="Profile" className="profile-img" />
                 ) : (
                   <FontAwesomeIcon icon={faUser} />
                 )}
@@ -159,7 +160,7 @@ const Header = ({ cartProducts = [] }) => {
               {isProfileOpen && (
                 <div className="profile-dropdown">
                   <div className="profile-info">
-                    <img src={user.avatar || logo} alt="Profile" className="profile-dropdown-img" />
+                    <img src={resolveMediaUrl(user.avatar, logo)} alt="Profile" className="profile-dropdown-img" />
                     <p>{user.first_name} {user.last_name}</p>
                   </div>
                   <ul className="profile-actions">

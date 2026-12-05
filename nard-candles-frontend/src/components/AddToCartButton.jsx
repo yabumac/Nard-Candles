@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { useAuth } from '../context/AuthContext';
 import './AddToCartButton.css';
 import LoginModal from './auth/LoginModal';
+import { apiUrl } from '../config/api';
 
 const AddToCartButton = memo(({ product }) => {
     const [isAdding, setIsAdding] = useState(false);
@@ -22,7 +23,7 @@ const AddToCartButton = memo(({ product }) => {
         setMessage(null);
         
         try {
-            const response = await fetch('http://127.0.0.1:8000/api/cart/add', {
+            const response = await fetch(apiUrl('api/cart/add'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

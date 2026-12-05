@@ -10,8 +10,10 @@ import './Home.css';
 // import mostLiked2 from '../assets/mostLiked2.jpg';
 // import mostLiked3 from '../assets/mostLiked3.jpg';
 import { Link, useNavigate } from "react-router-dom";
+import heroFallback from '../assets/hero.png';
 import placeholderImage from '../assets/placeholder.svg';
 import axios from 'axios';
+import { apiUrl, resolveMediaUrl } from '../config/api';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -19,74 +21,63 @@ const Home = () => {
   const [currentPromotion, setCurrentPromotion] = useState(0);
   const [featuredCandles, setFeaturedCandles] = useState([]);
   const [videos, setVideos] = useState([]);
-  const baseURL = 'http://localhost:8000/';
   const observerRef = useRef(null);
 
   useEffect(() => {
-    fetch(`${baseURL}api/promotions`)
+    fetch(apiUrl('api/promotions'))
       .then((response) => response.json())
-      .then((data) => setPromotions(data))
+      .then((data) => setPromotions(Array.isArray(data) ? data : []))
       .catch((error) => console.error('Error fetching promotions:', error));
-  }, [baseURL]);
+  }, []);
 
   useEffect(() => {
+    if (promotions.length <= 1) return;
     const interval = setInterval(() => {
       setCurrentPromotion((prevIndex) => (prevIndex + 1) % promotions.length);
     }, 7000);
     return () => clearInterval(interval);
   }, [promotions]);
 
-  console.log(promotions);
-
   useEffect(() => {
     const fetchFeaturedProducts = async () => {
       try {
-        const response = await axios.get(`${baseURL}api/featured_products`);
-        
+        const response = await axios.get(apiUrl('api/featured_products'));
+
         if (Array.isArray(response.data) && response.data.length > 0) {
-          // Get first 4 products as featured items
-          const processedProducts = response.data.map(product => {
-            let imagePath = product.image;
-            if (imagePath === 'images/mostSold1.jpg' || imagePath === 'images/mostliked3.jpg') {
-              imagePath = imagePath + '.jpg';
-            }
-            return {
-              ...product,
-              image: "storage/"+ imagePath
-            };
-          });
+          const processedProducts = response.data.map(product => ({
+            ...product,
+            image: resolveMediaUrl(product.image, placeholderImage)
+          }));
           setFeaturedCandles(processedProducts);
         }
       } catch (error) {
         console.error('Error fetching featured products:', error);
       }
     };
-    
+
     fetchFeaturedProducts();
-  }, [baseURL]);
+  }, []);
 
   const currentPromo = promotions[currentPromotion];
 
   useEffect(() => {
     const fetchYouTubeVideos = async () => {
       try {
-        console.log('Fetching YouTube videos from:', `${baseURL}api/youtube-videos`);
-        const response = await fetch(`${baseURL}api/youtube-videos`);
-        
+        const response = await fetch(apiUrl('api/youtube-videos'));
+
         if (!response.ok) {
           throw new Error(`Failed to fetch videos: ${response.status} ${response.statusText}`);
         }
-        
+
         const data = await response.json();
-        console.log('YouTube videos data:', data);
         setVideos(data);
       } catch (error) {
         console.error('Error fetching videos:', error);
       }
     };
-    
+
     fetchYouTubeVideos();
-  }, [baseURL]);
+  }, []);
 
   // Helper function to extract YouTube video ID from different URL formats
   const extractVideoId = (url) => {
@@ -180,9 +171,11 @@ const Home = () => {
       <section
         className="promotion-background split-reveal"
         style={{
-          backgroundImage: currentPromo
-            ? `url(${baseURL}storage/${currentPromo.media})`
-            : 'none',
+          backgroundImage: `url(${
+            currentPromo?.media
+              ? resolveMediaUrl(currentPromo.media, heroFallback)
+              : heroFallback
+          })`,
         }}
       >
           <div className="hero">
@@ -211,8 +204,9 @@ const Home = () => {
                 >
                   <div className="product-image-container">
               <img 
-                      src={`${baseURL}${candle.image}`} 
-                alt={candle.name} 
+                src={candle.image} 
+                alt={candle.name}
+                onError={(e) => handleImageError(e, candle.image)}
               />
                     <div className="product-overlay">
                       <span className="view-details">View Details</span>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import './Post.css';
+import './post.css';
 import axios from 'axios';
+import placeholderImage from '../assets/placeholder.svg';
+import { apiUrl, resolveMediaUrl } from '../config/api';
 
 const Post = () => {
   const [posts, setPosts] = useState([]);
@@ -11,7 +13,7 @@ const Post = () => {
     const fetchPosts = async () => {
       try {
         setLoading(true);
-        const response = await axios.get('http://127.0.0.1:8000/api/posts');
+        const response = await axios.get(apiUrl('api/posts'));
         setPosts(response.data);
         setError(null);
       } catch (error) {
@@ -33,7 +35,7 @@ const Post = () => {
       const videoId = match[5];
       return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`; // Highest quality thumbnail
     }
-    return '/images/default-post.jpg'; // Fallback image
+    return placeholderImage; // Fallback image
   };
 
   // Function to format date
@@ -76,10 +78,11 @@ const Post = () => {
         {posts.length > 0 ? posts.map((post) => (
           <div key={post.id} className="post-card">
             <img 
-              src={post.media && post.media.trim() !== '' ? post.media : getThumbnailFromVideo(post.link)} 
+              src={post.media && post.media.trim() !== '' ? resolveMediaUrl(post.media, placeholderImage) : getThumbnailFromVideo(post.link)} 
               alt={post.title}
               onError={(e) => {
-                e.target.src = '/images/default-post.jpg';
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = placeholderImage;
               }}
             />
             <div className="post-content">

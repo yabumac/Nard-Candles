@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiUrl } from '../config/api';
 import './Profile.css';
 
 const Profile = () => {
@@ -47,7 +48,7 @@ const Profile = () => {
 
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch('http://127.0.0.1:8000/api/user/update-profile', {
+            const response = await fetch(apiUrl('api/user/update-profile'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

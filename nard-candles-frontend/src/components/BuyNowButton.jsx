@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LoginModal from './auth/LoginModal';
+import { apiUrl } from '../config/api';
 import './AddToCartButton.css'; // Reuse the same styles
 
 const BuyNowButton = ({ product }) => {
@@ -27,7 +28,7 @@ const BuyNowButton = ({ product }) => {
         
         try {
             // Step 1: Add product to cart
-            const response = await fetch('http://127.0.0.1:8000/api/cart/add', {
+            const response = await fetch(apiUrl('api/cart/add'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -71,8 +71,9 @@ class PromotionController extends Controller
     // Delete a promotion
     public function destroy(Promotion $promotion)
     {
-        // Delete the image file from storage
-        Storage::disk('public')->delete($promotion->image);
+        if ($promotion->media && !str_starts_with($promotion->media, 'images/')) {
+            Storage::disk('public')->delete($promotion->media);
+        }
         $promotion->delete();
 
         return redirect()->back()->with('success', 'Promotion deleted successfully!');

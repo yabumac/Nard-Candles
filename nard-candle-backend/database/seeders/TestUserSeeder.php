@@ -10,11 +10,13 @@ class TestUserSeeder extends Seeder
 {
     public function run()
     {
-        User::create([
-            'first_name' => 'Test',
-            'last_name' => 'User',
-            'email' => 'test@example.com',
-            'password' => Hash::make('password123'),
-        ]);
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'password' => Hash::make('password123'),
+            ]
+        );
     }
 } 

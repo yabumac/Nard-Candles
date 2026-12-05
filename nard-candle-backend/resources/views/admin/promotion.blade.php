@@ -14,11 +14,16 @@
         @foreach($promotions as $promotion)
             <div class="col-md-4">
                 <div class="card shadow-sm mb-4">
-                    @if(Str::endsWith($promotion->media, ['.jpg', '.jpeg', '.png']))
-                        <img src="{{ asset('storage/' . $promotion->media) }}" alt="{{ $promotion->title }}" class="card-img-top" style="height: 200px; object-fit: cover;">
-                    @elseif(Str::endsWith($promotion->media, ['.mp4', '.mov', '.avi']))
+                    @php
+                        $mediaUrl = Str::startsWith($promotion->media, ['images/', '/images/', 'http'])
+                            ? asset(ltrim($promotion->media, '/'))
+                            : asset('storage/' . $promotion->media);
+                    @endphp
+                    @if(Str::endsWith(strtolower($promotion->media ?? ''), ['.jpg', '.jpeg', '.png']))
+                        <img src="{{ $mediaUrl }}" alt="{{ $promotion->title }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                    @elseif(Str::endsWith(strtolower($promotion->media ?? ''), ['.mp4', '.mov', '.avi']))
                         <video controls class="card-img-top" style="height: 200px; object-fit: cover;">
-                            <source src="{{ asset('storage/' . $promotion->media) }}" type="video/{{ pathinfo($promotion->media, PATHINFO_EXTENSION) }}">
+                            <source src="{{ $mediaUrl }}" type="video/{{ pathinfo($promotion->media, PATHINFO_EXTENSION) }}">
                             Your browser does not support the video tag.
                         </video>
                     @else

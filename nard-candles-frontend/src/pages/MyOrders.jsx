@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiUrl } from '../config/api';
 import './MyOrders.css';
 
 const MyOrders = () => {
@@ -37,7 +38,7 @@ const MyOrders = () => {
                     // First, try to check if an order exists in the backend with this tx_ref
                     // This is more reliable than the Chapa API which might be down
                     const token = localStorage.getItem('token');
-                    const orderCheckResponse = await fetch(`http://127.0.0.1:8000/api/check-order-by-txref/${lastTxRef}`, {
+                    const orderCheckResponse = await fetch(apiUrl(`api/check-order-by-txref/${lastTxRef}`), {
                         headers: {
                             'Authorization': `Bearer ${token}`
                         },
@@ -76,7 +77,7 @@ const MyOrders = () => {
                     }
                     
                     // If order check failed, fall back to Chapa API
-                    const response = await fetch(`http://127.0.0.1:8000/api/payment-status/${lastTxRef}`, {
+                    const response = await fetch(apiUrl(`api/payment-status/${lastTxRef}`), {
                         signal: controller.signal
                     });
                     
@@ -154,7 +155,7 @@ const MyOrders = () => {
         setIsLoading(true);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://127.0.0.1:8000/api/orders`, {
+            const response = await fetch(apiUrl('api/orders'), {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -210,7 +211,7 @@ const MyOrders = () => {
         if (receiptData.status === 'pending') {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`http://127.0.0.1:8000/api/update-order-status/${receiptData.tx_ref}`, {
+                const response = await fetch(apiUrl(`api/update-order-status/${receiptData.tx_ref}`), {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }

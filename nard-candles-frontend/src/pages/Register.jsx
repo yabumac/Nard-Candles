@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { apiUrl } from '../config/api';
 import './Register.css';
 
 const Register = () => {
     const navigate = useNavigate();
+    const { login } = useAuth();
     const [formData, setFormData] = useState({
         first_name: '',
         last_name: '',
@@ -113,7 +116,7 @@ const Register = () => {
         setError(null);
 
         try {
-            const response = await fetch('http://127.0.0.1:8000/api/register', {
+            const response = await fetch(apiUrl('api/register'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -132,8 +135,7 @@ const Register = () => {
                 }
             }
 
-            localStorage.setItem('user', JSON.stringify(data.user));
-            localStorage.setItem('token', data.token);
+            login(data.user, data.token);
             navigate('/');
         } catch (error) {
             setError(error.message);

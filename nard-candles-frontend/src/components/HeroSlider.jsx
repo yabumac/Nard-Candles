@@ -1,11 +1,12 @@
 import  { useState, useEffect } from 'react';
 import axios from 'axios';
+import { apiUrl, resolveMediaUrl } from '../config/api';
 
 const HeroSlider = () => {
     const [promotions, setPromotions] = useState([]);
 
     useEffect(() => {
-        axios.get('http://localhost:8000/api/promotions')
+        axios.get(apiUrl('api/promotions'))
             .then(response => {
                 setPromotions(response.data);
             })
@@ -20,7 +21,7 @@ const HeroSlider = () => {
                 <div className="slider">
                     {promotions.map((promo, index) => (
                         <div key={index} className="slide">
-                            <img src={`/images/${promo.image}`} alt={promo.title} />
+                            <img src={resolveMediaUrl(promo.media || promo.image)} alt={promo.title} />
                             <div className="slide-content">
                                 <h2>{promo.title}</h2>
                                 <p>{promo.description}</p>

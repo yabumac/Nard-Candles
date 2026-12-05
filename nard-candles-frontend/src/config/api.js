@@ -1,0 +1,46 @@
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
+
+/**
+ * Build an absolute backend API endpoint URL.
+ */
+export function apiUrl(path = '') {
+  const cleanPath = String(path).replace(/^\/+/, '');
+  return `${API_BASE_URL}/${cleanPath}`;
+}
+
+/**
+ * Resolve backend-hosted image or media paths to a full URL.
+ */
+export function resolveMediaUrl(path, fallback = '') {
+  if (!path || typeof path !== 'string') {
+    return fallback;
+  }
+
+  const trimmed = path.trim();
+  if (!trimmed) {
+    return fallback;
+  }
+
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('blob:')
+  ) {
+    return trimmed;
+  }
+
+  const clean = trimmed.replace(/^\/+/, '');
+
+  if (
+    clean.startsWith('storage/') ||
+    clean.startsWith('images/') ||
+    clean.startsWith('assets/')
+  ) {
+    return `${API_BASE_URL}/${clean}`;
+  }
+
+  return `${API_BASE_URL}/storage/${clean}`;
+}

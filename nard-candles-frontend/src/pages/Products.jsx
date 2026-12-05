@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import AddToCartButton from '../components/AddToCartButton';
 import BuyNowButton from '../components/BuyNowButton';
 import LoginModal from '../components/auth/LoginModal';
+import placeholderImage from '../assets/placeholder.svg';
+import { apiUrl, resolveMediaUrl } from '../config/api';
 import './Products.css';
 
 const Products = () => {
@@ -38,7 +40,7 @@ const Products = () => {
         const fetchProducts = async () => {
             try {
                 setLoading(true);
-                const response = await axios.get('http://127.0.0.1:8000/api/products');
+                const response = await axios.get(apiUrl('api/products'));
                 
                 if (!response.data || !Array.isArray(response.data)) {
                     throw new Error('Invalid response format from server');
@@ -49,16 +51,10 @@ const Products = () => {
                     return;
                 }
 
-                const processedProducts = response.data.map(product => {
-                    let imagePath = product.image;
-                    if (imagePath === 'images/mostSold1.jpg' || imagePath === 'images/mostliked3.jpg') {
-                        imagePath = imagePath + '.jpg';
-                    }
-                    return {
-                        ...product,
-                        image: imagePath.startsWith('images/') ? imagePath : `${imagePath}`
-                    };
-                });
+                const processedProducts = response.data.map(product => ({
+                    ...product,
+                    image: resolveMediaUrl(product.image, placeholderImage)
+                }));
                 setProducts(processedProducts);
             } catch (err) {
                 console.error('Error fetching products:', err);
@@ -124,7 +120,7 @@ const Products = () => {
             total_price: product.price
         };
 
-        axios.post('http://127.0.0.1:8000/api/cart/add', cartItem, {
+        axios.post(apiUrl('api/cart/add'), cartItem, {
             headers: {
                 'Authorization': `Bearer ${localStorage.getItem('token')}`
             }
@@ -200,9 +196,13 @@ const Products = () => {
                             >
                                 <div className="product-image-container">
                                     <img 
-                                        src={`http://127.0.0.1:8000/${product.image}`}
+                                        src={product.image}
                                         alt={product.name}
                                         loading="lazy"
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = placeholderImage;
+                                        }}
                                     />
                                 </div>
                                 <div className="product-details">
@@ -243,9 +243,13 @@ const Products = () => {
                         </span>
                         <div className="popup-image-container">
                             <img 
-                                src={`http://127.0.0.1:8000/${selectedProduct.image}`}
+                                src={selectedProduct.image}
                                 alt={selectedProduct.name}
                                 className="popup-product-image"
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = placeholderImage;
+                                }}
                             />
                         </div>
                         <div className="popup-text-content">

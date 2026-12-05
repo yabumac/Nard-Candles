@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { apiUrl } from '../config/api';
 import './EmailTest.css';
 
 const EmailTest = () => {
@@ -15,7 +16,7 @@ const EmailTest = () => {
 
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch('http://127.0.0.1:8000/api/test-email-validation', {
+            const response = await fetch(apiUrl('api/test-email-validation'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

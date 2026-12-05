@@ -14,7 +14,7 @@
         @foreach($featuredProducts as $product)
             <div class="col-md-4 mb-4">
                 <div class="product-item text-center border p-3 hover-zoom">
-                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image" style="width: 100%; height: 200px; object-fit: cover;">
+                    <img src="{{ Str::startsWith($product->image, ['images/', '/images/', 'http']) ? asset(ltrim($product->image, '/')) : asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image" style="width: 100%; height: 200px; object-fit: cover;">
                     <h3 class="mt-2">{{ $product->name }}</h3>
                     <button class="btn btn-warning mr-2" onclick="editProduct({{ $product->id }})">Edit</button>
                     <form action="{{ route('admin.featured-products.destroy', $product->id) }}" method="POST" style="display:inline;" 

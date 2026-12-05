@@ -1,4 +1,5 @@
-import './Footer.css';
+import { Link } from 'react-router-dom';
+import './footer.css';
 import { FaHome, FaTag, FaBoxOpen, FaBlog, FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
 import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube, FaLinkedinIn, FaTiktok } from 'react-icons/fa';
 import logo from '../../assets/logo.png'; // Replace with your logo path
@@ -8,7 +9,7 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-container">
         <div className="footer-section">
-          <h3><a href="/about">About Us</a></h3>
+          <h3><Link to="/about">About Us</Link></h3>
           <p>
             Nard Candles is dedicated to bringing warmth and light into your home with handcrafted, all-natural candles.
           </p>
@@ -18,10 +19,10 @@ const Footer = () => {
           <h3>Quick Links</h3>
           <ul>
             
-            <li><a href="/"><FaHome /> Home</a></li>
-            <li><a href="/blog"><FaBlog /> Posts</a></li>
-            <li><a href="/products"><FaBoxOpen /> Products</a></li>
-            <li><a href="/customorders"><FaTag /> Custom Orders</a></li>
+            <li><Link to="/"><FaHome /> Home</Link></li>
+            <li><Link to="/blog"><FaBlog /> Posts</Link></li>
+            <li><Link to="/products"><FaBoxOpen /> Products</Link></li>
+            <li><Link to="/custom-orders"><FaTag /> Custom Orders</Link></li>
           </ul>
         </div>
 
@@ -60,7 +61,7 @@ const Footer = () => {
         </div>
 
         <div className="footer-section contact-info">
-          <h3><a href="/contact">Contact Us</a></h3>
+          <h3><Link to="/contact">Contact Us</Link></h3>
           <p>
             <a href="tel:+251933340777"><FaPhone /> (251) 933340777</a><br />
 
@@ -74,8 +75,8 @@ const Footer = () => {
       <div className="footer-bottom">
         <p>&copy; {new Date().getFullYear()} Nard Candles. All rights reserved.</p>
         <div className="footer-links">
-          <a href="/terms">Terms of Service</a>
-          <a href="/privacy">Privacy Policy</a>
+          <Link to="/terms">Terms of Service</Link>
+          <Link to="/privacy">Privacy Policy</Link>
         </div>
       </div>
     </footer>

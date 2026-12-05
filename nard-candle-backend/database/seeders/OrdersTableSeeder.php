@@ -10,10 +10,18 @@ class OrdersTableSeeder extends Seeder
 {
     public function run()
     {
+        if (DB::table('orders')->count() > 0) {
+            return;
+        }
+
+        $userId = DB::table('users')->orderBy('id')->value('id') ?? 1;
+        $firstProductId = DB::table('products')->orderBy('id')->value('id') ?? 1;
+        $secondProductId = DB::table('products')->orderBy('id')->skip(1)->value('id') ?? $firstProductId;
+
         DB::table('orders')->insert([
             [
-                'user_id' => 1,
-                'product_id' => 1,
+                'user_id' => $userId,
+                'product_id' => $firstProductId,
                 'quantity' => 2,
                 'total_amount' => 31.98,
                 'tx_ref' => Str::random(20),
@@ -25,8 +33,8 @@ class OrdersTableSeeder extends Seeder
                 'updated_at' => now()
             ],
             [
-                'user_id' => 1,
-                'product_id' => 2,
+                'user_id' => $userId,
+                'product_id' => $secondProductId,
                 'quantity' => 1,
                 'total_amount' => 10.99,
                 'tx_ref' => Str::random(20),

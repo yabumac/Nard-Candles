@@ -1,5 +1,6 @@
 import axios from 'axios'; 
 import { useState, useEffect } from 'react';
+import { apiUrl } from '../config/api';
 import './CustomOrders.css'; // Import the CSS file
 
 const CustomOrders = () => {
@@ -133,11 +134,10 @@ const CustomOrders = () => {
         formData.append('image', image);
       }
   
-      await axios.post('http://127.0.0.1:8000/api/custom-orders', formData, {
+      await axios.post(apiUrl('api/custom-orders'), formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
-        withCredentials: true,
       });
       
       setShowModal(true);
