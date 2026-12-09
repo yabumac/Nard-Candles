@@ -16,5 +16,7 @@ class Post extends Model
         'title',
         'short_description',
         'link',
+        'media',
+        'author',
     ];
 }

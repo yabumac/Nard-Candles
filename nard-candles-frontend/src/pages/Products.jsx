@@ -211,6 +211,10 @@ const Products = () => {
                                         <p className="product-price">{formatBirr(product.price)}</p>
                                     </div>
                                     <p className="product-notes">{getCandleNotes(product.name)}</p>
+                                    <div className="product-card-actions" onClick={(e) => e.stopPropagation()}>
+                                        <AddToCartButton product={product} />
+                                        <BuyNowButton product={product} />
+                                    </div>
                                 </div>
                             </div>
                         ))}

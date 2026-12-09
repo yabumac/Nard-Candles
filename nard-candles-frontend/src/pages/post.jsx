@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import './post.css';
 import axios from 'axios';
+import { FaArrowRight, FaBookOpen, FaCalendarAlt, FaExternalLinkAlt, FaTimes, FaUser } from 'react-icons/fa';
 import placeholderImage from '../assets/placeholder.svg';
 import { apiUrl, resolveMediaUrl } from '../config/api';
 
@@ -8,6 +9,7 @@ const Post = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(null);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -51,7 +53,8 @@ const Post = () => {
   if (loading) {
     return (
       <div className="post-container">
-        <h1>Latest Posts</h1>
+        <h1>The Nard Journal</h1>
+        <p className="post-subtitle">Craft notes on clean wax chemistry, wick care, and botanical scent composition.</p>
         <div className="loading-posts">
           <div className="loading-spinner"></div>
         </div>
@@ -62,9 +65,10 @@ const Post = () => {
   if (error) {
     return (
       <div className="post-container">
-        <h1>Latest Posts</h1>
+        <h1>The Nard Journal</h1>
+        <p className="post-subtitle">Craft notes on clean wax chemistry, wick care, and botanical scent composition.</p>
         <div className="no-posts">
-          <i className="fas fa-exclamation-circle"></i>
+          <FaBookOpen className="no-posts-icon" />
           <p>{error}</p>
         </div>
       </div>
@@ -73,10 +77,11 @@ const Post = () => {
 
   return (
     <div className="post-container">
-      <h1>Latest Posts</h1>
+      <h1>The Nard Journal</h1>
+      <p className="post-subtitle">Craft notes on clean wax chemistry, wick care, and botanical scent composition.</p>
       <div className="post-grid">
         {posts.length > 0 ? posts.map((post) => (
-          <div key={post.id} className="post-card">
+          <article key={post.id} className="post-card">
             <img 
               src={post.media && post.media.trim() !== '' ? resolveMediaUrl(post.media, placeholderImage) : getThumbnailFromVideo(post.link)} 
               alt={post.title}
@@ -89,31 +94,94 @@ const Post = () => {
               <div>
                 <h2>{post.title}</h2>
                 <p className="post-meta">
-                  <i className="far fa-user"></i>
-                  <span>{post.author || 'Admin'}</span>
-                  <i className="far fa-calendar-alt"></i>
+                  <FaUser aria-hidden="true" />
+                  <span>{post.author || 'Nard Studio'}</span>
+                  <FaCalendarAlt aria-hidden="true" />
                   <span>{formatDate(post.created_at)}</span>
                 </p>
                 <p className="post-description">{post.short_description}</p>
               </div>
-              <a 
-                href={post.link} 
-                className="view-post-button" 
-                target="_blank" 
-                rel="noopener noreferrer"
-              >
-                View Post
-                <i className="fas fa-arrow-right"></i>
-              </a>
+              <div className="post-card-actions">
+                <button
+                  type="button"
+                  className="read-article-button"
+                  onClick={() => setSelectedPost(post)}
+                >
+                  Read Journal
+                  <FaBookOpen aria-hidden="true" />
+                </button>
+                <a 
+                  href={post.link} 
+                  className="view-post-button" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                >
+                  Source
+                  <FaArrowRight aria-hidden="true" />
+                </a>
+              </div>
             </div>
-          </div>
+          </article>
         )) : (
           <div className="no-posts">
-            <i className="far fa-newspaper"></i>
-            <p>No posts available at the moment. Check back soon for updates!</p>
+            <FaBookOpen className="no-posts-icon" />
+            <p>No journal articles available at the moment. Check back soon for studio dispatches.</p>
           </div>
         )}
       </div>
+
+      {selectedPost && (
+        <div className="post-modal-overlay" onClick={() => setSelectedPost(null)}>
+          <div className="post-modal-content" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="post-modal-close"
+              onClick={() => setSelectedPost(null)}
+              aria-label="Close journal article"
+            >
+              <FaTimes aria-hidden="true" />
+            </button>
+            <div className="post-modal-media">
+              <img
+                src={selectedPost.media && selectedPost.media.trim() !== '' ? resolveMediaUrl(selectedPost.media, placeholderImage) : getThumbnailFromVideo(selectedPost.link)}
+                alt={selectedPost.title}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = placeholderImage;
+                }}
+              />
+            </div>
+            <div className="post-modal-body">
+              <p className="post-meta">
+                <FaUser aria-hidden="true" />
+                <span>{selectedPost.author || 'Nard Studio'}</span>
+                <FaCalendarAlt aria-hidden="true" />
+                <span>{formatDate(selectedPost.created_at)}</span>
+              </p>
+              <h2>{selectedPost.title}</h2>
+              <div className="post-modal-paragraphs">
+                {(selectedPost.short_description || '')
+                  .split(/\n+/)
+                  .filter(Boolean)
+                  .map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+              </div>
+              <div className="post-modal-footer">
+                <a
+                  href={selectedPost.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="view-post-button"
+                >
+                  Read Original Reference Article
+                  <FaExternalLinkAlt aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

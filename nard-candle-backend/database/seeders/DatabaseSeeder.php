@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             OrdersTableSeeder::class,
             FeaturedProductsSeeder::class,
             PromotionSeeder::class,
+            PostSeeder::class,
             TestUserSeeder::class,
         ]);
     }

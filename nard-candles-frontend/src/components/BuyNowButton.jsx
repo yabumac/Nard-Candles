@@ -47,13 +47,13 @@ const BuyNowButton = ({ product }) => {
             }
 
             notifyCartUpdated();
-            setMessage({ type: 'success', text: 'Product added! Proceeding to checkout...' });
+            setMessage({ type: 'success', text: 'Proceeding to checkout...' });
             
             // Step 2: Redirect to cart for payment processing
             setTimeout(() => {
                 // Use navigate with state to trigger automatic payment in MyCart
                 navigate('/my-cart', { state: { proceedToPayment: true } });
-            }, 1500);
+            }, 350);
             
         } catch (error) {
             console.error('Error:', error);
@@ -63,8 +63,9 @@ const BuyNowButton = ({ product }) => {
     }, [isAuthenticated, product, navigate]);
 
     return (
-        <div className="add-to-cart-container">
+        <div className="add-to-cart-container" onClick={(e) => e.stopPropagation()}>
             <button 
+                type="button"
                 className="buy-now-button"
                 onClick={handleBuyNow}
                 disabled={isProcessing}

@@ -30,6 +30,10 @@
   filter: brightness(1.06);
 }
 
+.add-to-cart-button.is-added {
+  background: #4e6353;
+}
+
 .buy-now-button {
   background: var(--nard-ink);
   color: #ffffff;

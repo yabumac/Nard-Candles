@@ -55,7 +55,9 @@ class WebPaymentController extends Controller
             // Get user info from the authenticated user
             $firstName = trim((string) ($user->first_name ?? $user->name ?? 'Customer')) ?: 'Customer';
             $lastName = trim((string) ($user->last_name ?? '')) ?: 'Customer';
-            $rawPhone = preg_replace('/[\s\-().]+/', '', (string) ($user->phone_number ?? ''));
+            $inputPhone = trim((string) $request->input('phone_number', ''));
+            $rawPhoneSource = $inputPhone !== '' ? $inputPhone : (string) ($user->phone_number ?? '');
+            $rawPhone = preg_replace('/[\s\-().]+/', '', $rawPhoneSource);
             if (strpos($rawPhone, '+251') === 0) {
                 $rawPhone = '0' . substr($rawPhone, 4);
             } elseif (strpos($rawPhone, '251') === 0 && strlen($rawPhone) === 12) {
@@ -176,7 +178,11 @@ class WebPaymentController extends Controller
             }
 
             $frontendUrl = rtrim((string) env('FRONTEND_URL', ''), '/');
-            if ($frontendUrl && filter_var($frontendUrl . '/my-orders', FILTER_VALIDATE_URL)) {
+            $isPublicFrontend = $frontendUrl
+                && preg_match('/^https?:\/\//i', $frontendUrl)
+                && stripos($frontendUrl, 'localhost') === false
+                && stripos($frontendUrl, '127.0.0.1') === false;
+            if ($isPublicFrontend && filter_var($frontendUrl . '/my-orders', FILTER_VALIDATE_URL)) {
                 $data['return_url'] = $frontendUrl . '/my-orders';
             }
             
@@ -225,12 +231,14 @@ class WebPaymentController extends Controller
                     'tx_ref' => $txRef
                 ]);
                 
-                // Store checkout URL with the order
+                // Store checkout URL with the order and clear active cart items
                 $order->checkout_url = $response['data']['checkout_url'];
                 $order->save();
-                
+                CartItem::where('cart_id', $cart->id)->delete();
+
                 return response()->json([
                     'success' => true,
+                    'cart_cleared' => true,
                     'payment_url' => $response['data']['checkout_url'],
                     'tx_ref' => $txRef,
                     'amount' => $totalAmount,
@@ -289,7 +297,7 @@ class WebPaymentController extends Controller
             
             return response()->json([
                 'success' => false,
-                'error' => 'Payment process failed.',
+                'error' => 'Payment process failed: ' . $e->getMessage(),
                 'message' => $e->getMessage(),
                 'debug_info' => [
                     'file' => $e->getFile(),

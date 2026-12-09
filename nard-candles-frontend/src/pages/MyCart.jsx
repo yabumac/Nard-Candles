@@ -1,5 +1,5 @@
 // src/pages/MyCart.jsx
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PaymentDebug from '../components/PaymentDebug';
@@ -15,6 +15,10 @@ const MyCart = () => {
     const [checkoutStatus, setCheckoutStatus] = useState('');
     const [showProfileWarning, setShowProfileWarning] = useState(false);
     const [debugPayload, setDebugPayload] = useState(null);
+    const [gatewayUrl, setGatewayUrl] = useState(null);
+    const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
+    const [checkoutPhone, setCheckoutPhone] = useState('');
+    const autoPayTriggeredRef = useRef(false);
     
     const { isAuthenticated, user } = useAuth();
     const navigate = useNavigate();
@@ -56,16 +60,24 @@ const MyCart = () => {
         }
     }, [isAuthenticated]);
 
+    // Pre-fill valid Ethiopian mobile if saved on profile
+    useEffect(() => {
+        if (user?.phone_number) {
+            const normalized = String(user.phone_number).replace(/[\s\-().]+/g, '');
+            if (/^(\+?251|0)[79]\d{8}$/.test(normalized)) {
+                setCheckoutPhone(user.phone_number);
+            }
+        }
+    }, [user]);
+
     // Check if we should proceed to payment automatically (when coming from Buy Now)
     useEffect(() => {
-        if (location.state?.proceedToPayment && cartItems.length > 0 && !isLoading) {
-            // A longer delay to ensure UI is rendered before proceeding
-            const timer = setTimeout(() => {
-                initiatePayment();
-            }, 1500);
-            return () => clearTimeout(timer);
+        if (location.state?.proceedToPayment && cartItems.length > 0 && !isLoading && !autoPayTriggeredRef.current) {
+            autoPayTriggeredRef.current = true;
+            navigate(location.pathname, { replace: true, state: {} });
+            initiatePayment();
         }
-    }, [location.state, cartItems, isLoading]);
+    }, [location.state, location.pathname, cartItems.length, isLoading]);
 
     // Calculate total whenever cart items change
     useEffect(() => {
@@ -215,9 +227,11 @@ const MyCart = () => {
             return;
         }
 
-        setCheckoutStatus('Processing...');
+        setCheckoutStatus('Initializing payment...');
+        setGatewayUrl(null);
         setShowProfileWarning(false);
         setDebugPayload(null); // Reset any previous debug data
+        setIsSubmittingPayment(true);
         
         try {
             const token = localStorage.getItem('token');
@@ -237,7 +251,7 @@ const MyCart = () => {
                 first_name: user?.first_name || 'Missing',
                 last_name: user?.last_name || 'Missing',
                 email: user?.email || 'Missing',
-                phone_number: user?.phone_number || 'Missing'
+                phone_number: checkoutPhone.trim() || user?.phone_number || 'Optional'
             };
             
             setDebugPayload({
@@ -254,7 +268,10 @@ const MyCart = () => {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
-                }
+                },
+                body: JSON.stringify({
+                    ...(checkoutPhone.trim() ? { phone_number: checkoutPhone.trim() } : {})
+                })
             });
             
             const data = await parseJsonResponse(response);
@@ -276,53 +293,22 @@ const MyCart = () => {
                     notifyCartUpdated();
                     setTimeout(() => {
                         navigate('/my-orders');
-                    }, 1200);
+                    }, 900);
                     return;
                 }
 
-                setCheckoutStatus('Payment initiated! Opening payment gateway...');
                 const paymentUrl = data.payment_url;
+                setGatewayUrl(paymentUrl);
+                if (data.cart_cleared) {
+                    setCartItems([]);
+                    notifyCartUpdated();
+                }
+
                 const paymentTab = window.open(paymentUrl, '_blank');
-                
                 if (!paymentTab || paymentTab.closed || typeof paymentTab.closed === 'undefined') {
-                    // If direct window.open failed (blocked), create a direct link for the user to click
-                    setCheckoutStatus('Please click the button below to open the payment page:');
-                    
-                    // Create a clickable link for the user
-                    const paymentLinkContainer = document.createElement('div');
-                    paymentLinkContainer.style.margin = '20px auto';
-                    paymentLinkContainer.style.textAlign = 'center';
-                    
-                    const paymentButton = document.createElement('a');
-                    paymentButton.href = paymentUrl;
-                    paymentButton.target = '_blank';
-                    paymentButton.rel = 'noopener noreferrer';
-                    paymentButton.textContent = 'Open Payment Gateway';
-                    paymentButton.style.padding = '10px 20px';
-                    paymentButton.style.backgroundColor = '#f57c00';
-                    paymentButton.style.color = 'white';
-                    paymentButton.style.borderRadius = '4px';
-                    paymentButton.style.textDecoration = 'none';
-                    paymentButton.style.fontWeight = 'bold';
-                    paymentButton.style.display = 'inline-block';
-                    
-                    paymentLinkContainer.appendChild(paymentButton);
-                    
-                    // Find the checkout status element and append the button after it
-                    setTimeout(() => {
-                        const statusElement = document.querySelector('.checkout-status');
-                        if (statusElement) {
-                            statusElement.appendChild(paymentLinkContainer);
-                        }
-                    }, 100);
+                    setCheckoutStatus('Your checkout session is ready. Continue to the Chapa payment gateway below:');
                 } else {
-                    // Payment tab was successfully opened
-                    setCheckoutStatus('Payment page opened in a new tab. You can continue shopping while completing your payment.');
-                    
-                    // Only redirect to orders page after a longer delay to allow user to see the message
-                    setTimeout(() => {
-                        navigate('/my-orders');
-                    }, 5000);
+                    setCheckoutStatus('Chapa checkout opened in a new tab. You can also open it or check your order status below.');
                 }
             } else {
                 setCheckoutStatus(`Payment failed: ${data.error || 'Unknown error'}`);
@@ -335,6 +321,8 @@ const MyCart = () => {
         } catch (err) {
             logDebug('payment', { action: 'error', message: err.message });
             setCheckoutStatus(`Error: ${err.message}`);
+        } finally {
+            setIsSubmittingPayment(false);
         }
     };
 
@@ -447,12 +435,24 @@ const MyCart = () => {
                             <span>{formatBirr(total)}</span>
                         </div>
                         
+                        <div className="cart-phone-field">
+                            <label htmlFor="checkout-phone">Ethiopian Mobile / Telebirr (Optional)</label>
+                            <input
+                                id="checkout-phone"
+                                type="tel"
+                                value={checkoutPhone}
+                                onChange={(e) => setCheckoutPhone(e.target.value)}
+                                placeholder="09xxxxxxxx or 07xxxxxxxx (leave blank if not needed)"
+                                className="cart-phone-input"
+                            />
+                        </div>
+
                         <div className="cart-actions">
-                            <button className="clear-btn" onClick={clearCart}>
+                            <button className="clear-btn" onClick={clearCart} disabled={isSubmittingPayment}>
                                 Clear Cart
                             </button>
-                            <button className="checkout-btn" onClick={initiatePayment}>
-                                Proceed to Payment
+                            <button className="checkout-btn" onClick={initiatePayment} disabled={isSubmittingPayment}>
+                                {isSubmittingPayment ? 'Processing Payment...' : 'Proceed to Payment'}
                             </button>
                         </div>
                         
@@ -464,8 +464,26 @@ const MyCart = () => {
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
                                     >
-                                {checkoutStatus}
-                                {checkoutStatus.includes('completing the payment') && (
+                                <p className="checkout-status-text">{checkoutStatus}</p>
+                                {gatewayUrl && (
+                                    <div className="gateway-actions">
+                                        <a
+                                            href={gatewayUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="gateway-link-btn"
+                                        >
+                                            Open Payment Gateway
+                                        </a>
+                                        <a
+                                            href={gatewayUrl}
+                                            className="gateway-link-secondary"
+                                        >
+                                            Continue in This Tab
+                                        </a>
+                                    </div>
+                                )}
+                                {gatewayUrl && (
                                     <div className="order-link">
                                         <Link to="/my-orders">View My Orders</Link>
                                     </div>

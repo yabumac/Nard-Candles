@@ -199,6 +199,38 @@
   color: var(--nard-ink);
 }
 
+.cart-phone-field {
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+.cart-phone-field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--nard-muted);
+  margin-bottom: 0.45rem;
+}
+
+.cart-phone-input {
+  width: 100%;
+  padding: 0.78rem 1rem;
+  font-size: 0.95rem;
+  border: 1.5px solid rgba(172, 128, 93, 0.25);
+  border-radius: 12px;
+  background-color: var(--nard-bg);
+  color: var(--nard-ink);
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cart-phone-input:focus {
+  border-color: var(--nard-accent);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px var(--nard-accent-glow);
+  outline: none;
+}
+
 .cart-actions {
   display: flex;
   gap: 1rem;
@@ -240,12 +272,63 @@
 
 .checkout-status {
   margin-top: 1.25rem;
-  padding: 1rem;
-  border-radius: 12px;
+  padding: 1.2rem;
+  border-radius: 14px;
   text-align: center;
   background: #f3ece4;
   color: var(--nard-accent-dark);
   border: 1px solid var(--nard-border);
+}
+
+.checkout-status-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.gateway-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.gateway-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.75rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--nard-accent), var(--nard-accent-dark));
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(138, 91, 60, 0.24);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.gateway-link-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.gateway-link-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.78rem 1.4rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--nard-ink);
+  border: 1px solid var(--nard-stone);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.gateway-link-secondary:hover {
+  border-color: var(--nard-accent);
+  background: #fdfbf8;
 }
 
 .profile-warning {

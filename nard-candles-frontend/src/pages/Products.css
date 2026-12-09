@@ -139,6 +139,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  flex: 1;
   padding: 0.9rem 0.1rem 0;
   text-align: left;
   gap: 0.22rem;
@@ -179,6 +180,33 @@
   margin: 0;
   font-size: 0.84rem;
   color: #776a5f;
+}
+
+.product-card-actions {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.product-card-actions .add-to-cart-button,
+.product-card-actions .buy-now-button {
+  padding: 0.68rem 0.85rem;
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  box-shadow: 0 5px 14px rgba(34, 27, 22, 0.12);
+}
+
+.product-card-actions .cart-message {
+  top: auto;
+  bottom: calc(100% + 8px);
+  font-size: 0.76rem;
+  padding: 0.42rem 0.75rem;
+}
+
+.product-card-actions .cart-message.success {
+  display: none;
 }
 
 @media (max-width: 960px) {
