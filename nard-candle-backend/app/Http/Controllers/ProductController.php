@@ -22,7 +22,7 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'price' => 'required|numeric',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg,HEIC|max:2048',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp,HEIC|max:4096',
         ]);
 
         $imagePath = $request->file('image')->store('products', 'public');
@@ -55,7 +55,7 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'price' => 'required|numeric',
-            'image' => 'image|mimes:jpeg,png,jpg,gif,svg,HEIC|max:2048',
+            'image' => 'image|mimes:jpeg,png,jpg,gif,svg,webp,HEIC|max:4096',
         ]);
 
         if ($request->hasFile('image')) {

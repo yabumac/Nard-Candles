@@ -88,7 +88,7 @@
                                         <div class="modal-body bg-light">
                                             <form method="POST" action="{{ route('admin.product.update', $product->id) }}" enctype="multipart/form-data">
                                                 @csrf
-                                                @method('POST')
+                                                @method('PUT')
                                                 <div class="form-row">
                                                     <div class="form-group col-md-6">
                                                         <label for="name-{{ $product->id }}" class="font-weight-bold">Product Name</label>
