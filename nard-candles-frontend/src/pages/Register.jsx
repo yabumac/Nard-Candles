@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { apiUrl } from '../config/api';
+import { apiUrl, parseJsonResponse } from '../config/api';
+import LoginModal from '../components/auth/LoginModal';
 import './Register.css';
 
 const Register = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
+    const [showLoginModal, setShowLoginModal] = useState(false);
     const [formData, setFormData] = useState({
         first_name: '',
         last_name: '',
@@ -120,11 +122,12 @@ const Register = () => {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
                 body: JSON.stringify(formData),
             });
 
-            const data = await response.json();
+            const data = await parseJsonResponse(response);
             
             if (!response.ok) {
                 if (response.status === 422 && data.messages) {
@@ -258,9 +261,21 @@ const Register = () => {
                 </form>
 
                 <div className="login-link">
-                    Already have an account? <a href="/login">Sign in</a>
+                    Already have an account?{' '}
+                    <button
+                        type="button"
+                        className="inline-login-link"
+                        onClick={() => setShowLoginModal(true)}
+                    >
+                        Sign in
+                    </button>
                 </div>
             </div>
+
+            <LoginModal
+                isOpen={showLoginModal}
+                onClose={() => setShowLoginModal(false)}
+            />
         </div>
     );
 };

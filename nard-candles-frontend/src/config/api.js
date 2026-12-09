@@ -11,6 +11,23 @@ export function apiUrl(path = '') {
 }
 
 /**
+ * Safely parse a fetch Response as JSON, giving a clean error if non-JSON HTML is returned.
+ */
+export async function parseJsonResponse(response) {
+  const text = await response.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      response.ok
+        ? 'Unexpected response format from server.'
+        : `Request failed (status ${response.status}). Please try again.`
+    );
+  }
+}
+
+/**
  * Resolve backend-hosted image or media paths to a full URL.
  */
 export function resolveMediaUrl(path, fallback = '') {

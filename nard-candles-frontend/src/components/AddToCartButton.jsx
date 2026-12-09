@@ -84,7 +84,7 @@ AddToCartButton.propTypes = {
     product: PropTypes.shape({
         id: PropTypes.number,
         name: PropTypes.string.isRequired,
-        price: PropTypes.number.isRequired
+        price: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired
     }).isRequired
 };
 

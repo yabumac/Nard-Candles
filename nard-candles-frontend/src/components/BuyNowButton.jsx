@@ -67,10 +67,6 @@ const BuyNowButton = ({ product }) => {
                 className="buy-now-button"
                 onClick={handleBuyNow}
                 disabled={isProcessing}
-                style={{ 
-                    backgroundColor: '#f57c00', 
-                    marginLeft: '8px'
-                }}
             >
                 {isProcessing ? 'Processing...' : 'Buy Now'}
             </button>
@@ -93,7 +89,7 @@ BuyNowButton.propTypes = {
     product: PropTypes.shape({
         id: PropTypes.number,
         name: PropTypes.string.isRequired,
-        price: PropTypes.number.isRequired
+        price: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired
     }).isRequired
 };
 

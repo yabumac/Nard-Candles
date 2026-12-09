@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiUrl } from '../config/api';
+import LoginModal from '../components/auth/LoginModal';
 import './MyOrders.css';
 
 const MyOrders = () => {
@@ -10,6 +11,7 @@ const MyOrders = () => {
     const [error, setError] = useState(null);
     const [paymentStatus, setPaymentStatus] = useState(null);
     const [checkingPayment, setCheckingPayment] = useState(false);
+    const [showLoginModal, setShowLoginModal] = useState(false);
     const { user } = useAuth();
     
     useEffect(() => {
@@ -546,8 +548,18 @@ const MyOrders = () => {
             <div className="orders-container">
                 <div className="auth-required-message">
                     <p>Please sign in to view your orders</p>
-                    <Link to="/login" className="login-button">Sign In</Link>
+                    <button
+                        type="button"
+                        className="login-button"
+                        onClick={() => setShowLoginModal(true)}
+                    >
+                        Sign In
+                    </button>
                 </div>
+                <LoginModal
+                    isOpen={showLoginModal}
+                    onClose={() => setShowLoginModal(false)}
+                />
             </div>
         );
     }

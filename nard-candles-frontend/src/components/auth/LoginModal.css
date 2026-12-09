@@ -1,148 +1,157 @@
+/* Luxury Login Modal */
 .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(24, 18, 14, 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  z-index: 1100;
 }
 
 .modal-content {
-    background-color: white;
-    padding: 2rem;
-    border-radius: 10px;
-    width: 100%;
-    max-width: 400px;
-    position: relative;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
+  padding: 2.35rem 2rem;
+  border-radius: 22px;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  border: 1px solid var(--nard-border);
+  box-shadow: var(--nard-shadow-lg);
 }
 
 .close-button {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: #4a6741;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    font-size: 20px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.3s ease;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: var(--nard-surface-alt);
+  color: var(--nard-ink);
+  border: 1px solid var(--nard-border);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 1.25rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .close-button:hover {
-    background-color: #5a7a51;
+  background-color: var(--nard-accent);
+  color: #ffffff;
 }
 
 .modal-content h2 {
-    text-align: center;
-    color: #333;
-    margin-bottom: 0.5rem;
+  text-align: center;
+  font-family: var(--nard-font-serif);
+  color: var(--nard-ink);
+  font-size: 1.85rem;
+  margin: 0 0 0.35rem;
 }
 
-.modal-content p {
-    text-align: center;
-    color: #666;
-    margin-bottom: 2rem;
+.modal-content > p {
+  text-align: center;
+  color: var(--nard-muted);
+  margin: 0 0 1.75rem;
+  font-size: 0.95rem;
 }
 
-.form-group {
-    margin-bottom: 1.5rem;
+.modal-content .form-group {
+  margin-bottom: 1.25rem;
 }
 
-.form-group label {
-    display: block;
-    margin-bottom: 0.5rem;
-    color: #333;
-    font-weight: 500;
+.modal-content .form-group label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--nard-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
-.form-group input {
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    font-size: 1rem;
-    transition: border-color 0.3s;
+.modal-content .form-group input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid rgba(172, 128, 93, 0.25);
+  border-radius: 12px;
+  font-size: 0.96rem;
+  background: var(--nard-bg);
+  color: var(--nard-ink);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-.form-group input:focus {
-    outline: none;
-    border-color: #4a6741;
+.modal-content .form-group input:focus {
+  outline: none;
+  border-color: var(--nard-accent);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px var(--nard-accent-glow);
 }
 
-.error-message {
-    background-color: #ffebee;
-    color: #c62828;
-    padding: 1rem;
-    border-radius: 5px;
-    margin-bottom: 1.5rem;
-    text-align: center;
+.modal-content .error-message {
+  background-color: #fff2f0;
+  color: #b43c32;
+  border-left: 3px solid #b43c32;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
 }
 
 .login-button {
-    width: 100%;
-    padding: 1rem;
-    background-color: #4a6741;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.3s;
+  width: 100%;
+  padding: 0.95rem;
+  background: linear-gradient(135deg, var(--nard-accent), var(--nard-accent-dark));
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(138, 91, 60, 0.25);
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-.login-button:hover {
-    background-color: #5a7a51;
+.login-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
 }
 
 .login-button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
+  background: #cfc6bd;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .signup-section {
-    text-align: center;
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #eee;
+  text-align: center;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(172, 128, 93, 0.16);
 }
 
 .signup-section p {
-    color: #666;
-    margin-bottom: 1rem;
+  color: var(--nard-muted);
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
 }
 
 .signup-button {
-    background-color: #8a5b3c;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.3s;
+  background: transparent;
+  color: var(--nard-accent-dark);
+  border: 1.5px solid var(--nard-accent);
+  border-radius: 999px;
+  padding: 0.65rem 1.5rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
 }
 
 .signup-button:hover {
-    background-color: #7a4a2c;
+  background-color: var(--nard-accent);
+  color: #ffffff;
 }
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .modal-content {
-        margin: 1rem;
-        padding: 1.5rem;
-    }
-} 

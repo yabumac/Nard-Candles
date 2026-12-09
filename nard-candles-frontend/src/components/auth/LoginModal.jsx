@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { apiUrl } from '../../config/api';
+import { apiUrl, parseJsonResponse } from '../../config/api';
 import './LoginModal.css';
 
 const LoginModal = ({ isOpen, onClose }) => {
@@ -31,14 +31,15 @@ const LoginModal = ({ isOpen, onClose }) => {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
                 body: JSON.stringify(formData),
             });
 
-            const data = await response.json();
+            const data = await parseJsonResponse(response);
 
             if (!response.ok) {
-                throw new Error(data.message || 'Login failed');
+                throw new Error(data.error || data.message || 'Login failed');
             }
 
             // Store user data and token

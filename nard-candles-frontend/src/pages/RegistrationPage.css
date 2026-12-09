@@ -1,62 +1,72 @@
+/* Scoped Training Registration Page */
 .registration-container {
-    max-width: 600px;
-    margin: 2rem auto;
-    padding: 2rem;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    font-family: Arial, sans-serif;
+  max-width: 680px;
+  margin: 3.5rem auto 5rem;
+  padding: 2.75rem 2.5rem;
+  background-color: #ffffff;
+  border-radius: 24px;
+  border: 1px solid var(--nard-border);
+  box-shadow: var(--nard-shadow-lg);
+}
+
+.registration-form h2 {
+  font-family: var(--nard-font-serif);
+  font-size: 2.1rem;
+  color: var(--nard-ink);
+  text-align: center;
+  margin: 0 0 0.5rem;
+}
+
+.registration-container .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.registration-container input,
+.registration-container select {
+  padding: 0.85rem 1rem;
+  border: 1.5px solid rgba(172, 128, 93, 0.25);
+  border-radius: 12px;
+  background: var(--nard-bg);
+  color: var(--nard-ink);
+  font-size: 0.95rem;
+  width: 100%;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.registration-container input:focus,
+.registration-container select:focus {
+  outline: none;
+  border-color: var(--nard-accent);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px var(--nard-accent-glow);
+}
+
+.registration-container button[type='submit'] {
+  background: linear-gradient(135deg, var(--nard-accent), var(--nard-accent-dark));
+  color: #ffffff;
+  border: none;
+  padding: 0.95rem 1.75rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 999px;
+  width: 100%;
+  margin-top: 1.75rem;
+  box-shadow: 0 10px 24px rgba(138, 91, 60, 0.25);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.registration-container button[type='submit']:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+@media (max-width: 768px) {
+  .registration-container {
+    margin: 2rem 1rem 3.5rem;
+    padding: 2rem 1.35rem;
   }
-  
-  .registration-form h2 {
-    font-size: 2rem;
-    color: #333;
-    text-align: center;
-  }
-  
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 2rem;
-    margin-top: 1.5rem;
-  }
-  
-  input,
-  select {
-    padding: 0.75rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    transition: border-color 0.3s;
-    width: 100%; 
-    box-sizing: border-box;
-  }
-  
-  input:focus,
-  select:focus {
-    border-color: #8b4513;
-  }
-  
-  button {
-    background: linear-gradient(to bottom, #8b4513, #f5f5dc);
-    color: #fff;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    cursor: pointer;
-    border-radius: 4px;
-    text-transform: uppercase;
-    width: 100%;
-    transition: background-color 0.3s;
-    margin-top: 1.5rem;
-  }
-  
-  button:hover {
-    background: linear-gradient(to right, #a0522d, #eee8aa);
-  }
-  
-  @media (max-width: 768px) {
-    .registration-container {
-      padding: 1.5rem;
-    }
-  }
-  
+}

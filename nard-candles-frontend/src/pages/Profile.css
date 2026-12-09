@@ -1,99 +1,119 @@
+/* Luxury User Profile */
 .profile-container {
-    max-width: 800px;
-    margin: 3rem auto;
-    padding: 2rem;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  max-width: 680px;
+  margin: 3.5rem auto 5rem;
+  padding: 2.75rem 2.5rem;
+  background-color: #ffffff;
+  border-radius: 24px;
+  border: 1px solid var(--nard-border);
+  box-shadow: var(--nard-shadow-lg);
 }
 
 .profile-container h1 {
-    text-align: center;
-    margin-bottom: 2rem;
-    color: #4a6741;
+  text-align: center;
+  margin: 0 0 2rem;
+  font-family: var(--nard-font-serif);
+  font-size: clamp(2rem, 3.5vw, 2.5rem);
+  color: var(--nard-ink);
+}
+
+.profile-container h1::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin: 0.8rem auto 0;
+  background: linear-gradient(90deg, var(--nard-accent), var(--nard-sand));
 }
 
 .profile-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+.profile-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
-.form-group label {
-    font-weight: 600;
-    color: #333;
+.profile-form .form-group label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--nard-ink);
 }
 
-.form-group input {
-    padding: 0.75rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-size: 1rem;
+.profile-form .form-group input {
+  padding: 0.85rem 1rem;
+  border: 1.5px solid rgba(172, 128, 93, 0.25);
+  border-radius: 12px;
+  font-size: 0.96rem;
+  background: var(--nard-bg);
+  color: var(--nard-ink);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-.form-group input:focus {
-    outline: none;
-    border-color: #4a6741;
-    box-shadow: 0 0 0 2px rgba(74, 103, 65, 0.2);
+.profile-form .form-group input:focus {
+  outline: none;
+  border-color: var(--nard-accent);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px var(--nard-accent-glow);
 }
 
 .form-text {
-    font-size: 0.85rem;
-    color: #666;
-    margin-top: 0.25rem;
+  font-size: 0.84rem;
+  color: var(--nard-muted);
 }
 
 .update-profile-button {
-    background-color: #4a6741;
-    color: white;
-    border: none;
-    padding: 0.875rem;
-    font-size: 1rem;
-    font-weight: 600;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    margin-top: 1rem;
+  background: linear-gradient(135deg, var(--nard-accent), var(--nard-accent-dark));
+  color: #ffffff;
+  border: none;
+  padding: 0.95rem 1.75rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  box-shadow: 0 10px 24px rgba(138, 91, 60, 0.25);
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-.update-profile-button:hover {
-    background-color: #5a7a51;
+.update-profile-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .update-profile-button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
+  background: #cfc6bd;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
-.message {
-    padding: 1rem;
-    border-radius: 4px;
-    margin-bottom: 1.5rem;
-    text-align: center;
+.profile-container .message {
+  padding: 0.95rem 1.15rem;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+  text-align: center;
+  font-weight: 500;
 }
 
-.message.success {
-    background-color: #e8f5e9;
-    color: #2e7d32;
-    border-left: 4px solid #2e7d32;
+.profile-container .message.success {
+  background-color: #f3ece4;
+  color: var(--nard-accent-dark);
+  border-left: 3px solid var(--nard-accent);
 }
 
-.message.error {
-    background-color: #ffebee;
-    color: #c62828;
-    border-left: 4px solid #c62828;
+.profile-container .message.error {
+  background-color: #fff2f0;
+  color: #b43c32;
+  border-left: 3px solid #b43c32;
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
-    .profile-container {
-        padding: 1.5rem;
-        margin: 2rem 1rem;
-    }
-} 
+  .profile-container {
+    padding: 2rem 1.35rem;
+    margin: 2rem 1rem 3.5rem;
+  }
+}
