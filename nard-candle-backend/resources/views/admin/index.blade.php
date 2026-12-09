@@ -32,7 +32,7 @@
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                                 Earnings (Monthly)</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ number_format($monthlyRevenue, 2) }} Birr</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ number_format($monthlyRevenue, 0) }} Birr</div>
                                         </div>
                                         <div class="col-auto">
                                             <i class="fas fa-calendar fa-2x text-gray-300"></i>
@@ -49,7 +49,7 @@
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
                                                 Earnings (Annual)</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ number_format($annualRevenue, 2) }} Birr</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ number_format($annualRevenue, 0) }} Birr</div>
                                         </div>
                                         <div class="col-auto">
                                             <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
@@ -133,7 +133,7 @@
                                                 @foreach($products as $product)
                                                     <tr>
                                                         <td>{{ $product->name }}</td>
-                                                        <td>{{ number_format($product->price, 2) }} Birr</td>
+                                                        <td>{{ number_format($product->price, 0) }} Birr</td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>
@@ -168,11 +168,11 @@
                                 <table class="table table-bordered">
                                     <tr>
                                         <th>Monthly Revenue</th>
-                                        <td>{{ number_format($monthlyRevenue, 2) }} Birr</td>
+                                        <td>{{ number_format($monthlyRevenue, 0) }} Birr</td>
                                     </tr>
                                     <tr>
                                         <th>Annual Revenue</th>
-                                        <td>{{ number_format($annualRevenue, 2) }} Birr</td>
+                                        <td>{{ number_format($annualRevenue, 0) }} Birr</td>
                                     </tr>
                                 </table>
                                 </div>

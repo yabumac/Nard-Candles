@@ -161,9 +161,11 @@
 }
 
 .product-price {
-  font-weight: 700;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
   color: var(--nard-accent-dark);
-  font-size: 1.08rem;
+  font-size: 1.02rem;
   margin: 0;
 }
 
@@ -247,6 +249,7 @@
 
 .popup-text-content {
   text-align: left;
+  padding-bottom: 2.75rem;
 }
 
 .popup-content h2 {

@@ -90,7 +90,7 @@ const CartPage = () => {
   };
 
   const calculateTotal = () => {
-    return cartItems.reduce((total, item) => total + (item.price * item.quantity), 0).toFixed(2);
+    return Math.round(cartItems.reduce((total, item) => total + (item.price * item.quantity), 0));
   };
 
   const handleCheckout = async () => {

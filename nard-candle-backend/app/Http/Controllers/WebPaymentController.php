@@ -84,27 +84,27 @@ class WebPaymentController extends Controller
                 ], 400);
             }
             
-            // Use a fallback valid email if user email looks suspicious
-            // Some emails might pass PHP validation but fail Chapa's stricter validation
-            if (strpos($email, '@example.com') !== false || 
-                strpos($email, 'test@') !== false || 
-                strpos($email, 'user@') !== false) {
-                
+            $chapaKey = trim((string) (env('CHAPA_SECRET_KEY') ?: config('services.chapa.secret_key', '')));
+
+            // Use a fallback valid email only when forwarding to Chapa's strict validator
+            if (!empty($chapaKey) && (
+                strpos($email, '@example.com') !== false ||
+                strpos($email, 'test@') !== false ||
+                strpos($email, 'user@') !== false
+            )) {
                 $originalEmail = $email;
                 $email = 'customer@nardcandles.com';
-                
+
                 Log::warning('Using fallback email instead of suspicious user email', [
                     'original_email' => $originalEmail,
                     'fallback_email' => $email
                 ]);
             }
-            
+
             Log::info('User info prepared', [
                 'name' => "$firstName $lastName",
                 'email' => $email
             ]);
-
-            $chapaKey = trim((string) (env('CHAPA_SECRET_KEY') ?: config('services.chapa.secret_key', '')));
 
             // Prepare order items snapshot once for both demo and Chapa checkout
             $orderItems = $cart->items->map(function($item) {

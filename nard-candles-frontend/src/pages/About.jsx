@@ -54,10 +54,11 @@ const About = () => {
             </h1>
             <div className="hero-description">
               <p>
-                Welcome to <strong>Nard Candles</strong>, where Ethiopian hospitality meets quiet botanical craft.
-                Every vessel is hand-poured in small batches using natural beeswax, pure soy blends,
-                and fine essential oils designed to ground your space in warmth and understated elegance.
+                Every Nard candle begins quietly at our workbench in Addis Ababa—balancing unrefined
+                golden Ethiopian beeswax, cold-pressed botanicals, and unbleached cotton wicks poured
+                by hand in numbered small batches so every evening feels unhurried and deeply restorative.
               </p>
+              <span className="about-founder-note">&mdash; Nardos A., Founder &amp; Head Chandler</span>
             </div>
             <div className="about-hero-actions">
               <Link to="/products" className="about-cta-primary">

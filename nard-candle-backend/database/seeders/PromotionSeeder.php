@@ -12,19 +12,19 @@ class PromotionSeeder extends Seeder
         $promotions = [
             [
                 'title' => 'New Arrival - Lavender Candles',
-                'description' => 'Explore our new Lavender-scented candles for a soothing experience.',
+                'description' => 'Small-batch beeswax and pure botanicals poured by hand for quiet evenings.',
                 'media' => 'images/hero.png',
                 'is_selected' => true,
             ],
             [
                 'title' => 'Handcrafted Artisan Collection',
-                'description' => 'Warm natural soy wax blends crafted for calm, cozy spaces.',
+                'description' => 'Warm natural wax vessels and unbleached cotton wicks crafted in Addis Ababa.',
                 'media' => 'images/hero1.png',
                 'is_selected' => true,
             ],
             [
                 'title' => 'Signature Aromatherapy Series',
-                'description' => 'Discover essential oil candles made to elevate every room.',
+                'description' => 'Slow-burning amber and cedarwood blends poured to soften every room.',
                 'media' => 'images/hero3.png',
                 'is_selected' => true,
             ],

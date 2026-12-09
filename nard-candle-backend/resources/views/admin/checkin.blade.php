@@ -67,7 +67,7 @@
                                         <div class="small">Qty: {{ $order->quantity ?? 1 }}</div>
                                     @endif
                                 </td>
-                                <td><strong>{{ number_format($order->total_amount, 2) }} Birr</strong></td>
+                                <td><strong>{{ number_format($order->total_amount, 0) }} Birr</strong></td>
                                 <td>
                                     @php
                                         $badge = match($order->status) {
@@ -153,16 +153,16 @@ $(function(){
                     rows += `<tr>
                         <td>${i.name||'N/A'}</td>
                         <td>${i.quantity||1}</td>
-                        <td>${(i.price||0).toFixed(2)} Birr</td>
-                        <td>${((i.price||0)*(i.quantity||1)).toFixed(2)} Birr</td>
+                        <td>${Math.round(i.price||0).toLocaleString()} Birr</td>
+                        <td>${Math.round((i.price||0)*(i.quantity||1)).toLocaleString()} Birr</td>
                     </tr>`;
                 });
             } else {
                 rows = `<tr>
                     <td>Product ID: ${order.product_id}</td>
                     <td>${order.quantity}</td>
-                    <td>${(order.total_amount/(order.quantity||1)).toFixed(2)} Birr</td>
-                    <td>${order.total_amount.toFixed(2)} Birr</td>
+                    <td>${Math.round(order.total_amount/(order.quantity||1)).toLocaleString()} Birr</td>
+                    <td>${Math.round(order.total_amount).toLocaleString()} Birr</td>
                 </tr>`;
             }
 
@@ -197,7 +197,7 @@ $(function(){
                         <tfoot>
                             <tr>
                                 <td colspan="3" class="text-right font-weight-bold">Total:</td>
-                                <td class="font-weight-bold">${order.total_amount.toFixed(2)} Birr</td>
+                                <td class="font-weight-bold">${Math.round(order.total_amount).toLocaleString()} Birr</td>
                             </tr>
                         </tfoot>
                     </table>

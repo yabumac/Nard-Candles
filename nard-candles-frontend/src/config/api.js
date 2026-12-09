@@ -67,10 +67,9 @@ export function resolveMediaUrl(path, fallback = '') {
  */
 export function formatBirr(amount) {
   const num = Number.parseFloat(amount);
-  const safe = Number.isFinite(num) ? num : 0;
+  const safe = Number.isFinite(num) ? Math.round(num) : 0;
   return `${safe.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   })} Birr`;
 }
 

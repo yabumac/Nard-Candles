@@ -179,7 +179,7 @@ const Home = () => {
 
   return (
     <div className="home-container">
-      {/* Hero Section - Luxury Editorial Split */}
+      {/* Hero Section - Frosted Luxury Atelier */}
       <section
         className="promotion-background split-reveal"
         style={{
@@ -194,16 +194,21 @@ const Home = () => {
           <div className="hero-content stagger-item">
             <div className="hero-eyebrow">
               <span className="hero-eyebrow-rule" />
-              <span>Hand-Poured Atelier · Addis Ababa</span>
+              <span>Atelier No. 01 · Hand-Poured in Addis</span>
             </div>
             <h1 className="welcome-title">
               Sculpted Light
-              <span className="welcome-title-accent">&amp; Rare Botanicals</span>
+              <span className="welcome-title-accent">&amp; Quiet Rituals</span>
             </h1>
             <p className="welcome-description">
               {currentPromo?.description ||
-                'Small-batch natural beeswax and soy candles crafted in warm bronze hues to transform quiet evenings into rituals.'}
+                'Small-batch golden beeswax, raw botanicals, and unbleached cotton wicks—poured slowly by hand for serene evenings.'}
             </p>
+            <div className="hero-meta-strip">
+              <span>100% Natural Wax</span>
+              <span>Small-Batch Poured</span>
+              <span>45–60 Hr Burn</span>
+            </div>
             <div className="hero-actions">
               <Link to="/products" className="cta-button">
                 Explore Collection
@@ -329,7 +334,7 @@ const Home = () => {
                 <span className="video-icon" aria-hidden="true">
                   <FaFilm />
                 </span>
-                <p>No videos available at the moment. Please check back later.</p>
+                <p>Behind-the-scenes studio pouring films &amp; scent notes arrive shortly.</p>
               </div>
             </div>
           )}

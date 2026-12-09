@@ -64,7 +64,7 @@
         <p><strong>Order ID:</strong> #{{ $order->id }}</p>
         <p><strong>Order Date:</strong> {{ $order->created_at->format('F j, Y') }}</p>
         <p><strong>Payment Date:</strong> {{ $order->paid_at->format('F j, Y') }}</p>
-        <p><strong>Total Amount:</strong> ETB {{ number_format($order->total_amount, 2) }}</p>
+        <p><strong>Total Amount:</strong> {{ number_format($order->total_amount, 0) }} Birr</p>
         <p><strong>Payment Method:</strong> {{ ucfirst($order->payment_method) }}</p>
         <p><strong>Transaction Reference:</strong> {{ $order->tx_ref }}</p>
         
@@ -83,7 +83,7 @@
                     <tr>
                         <td>{{ $item['product_name'] }}</td>
                         <td>{{ $item['quantity'] }}</td>
-                        <td>ETB {{ number_format($item['price'], 2) }}</td>
+                        <td>{{ number_format($item['price'], 0) }} Birr</td>
                     </tr>
                     @endforeach
                 </tbody>
