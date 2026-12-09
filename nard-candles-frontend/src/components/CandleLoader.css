@@ -1,0 +1,168 @@
+.candle-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44vh;
+  padding: 2.5rem 1.5rem;
+  gap: 1.15rem;
+  text-align: center;
+}
+
+.candle-loader--compact {
+  min-height: auto;
+  flex-direction: row;
+  padding: 0.9rem 1.25rem;
+  gap: 0.85rem;
+}
+
+.candle-loader__stage {
+  position: relative;
+  width: 66px;
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform: translateZ(0);
+}
+
+.candle-loader--sm .candle-loader__stage {
+  transform: scale(0.72) translateZ(0);
+  margin: -12px -8px;
+}
+
+.candle-loader--lg .candle-loader__stage {
+  transform: scale(1.18) translateZ(0);
+}
+
+.candle-loader__aura {
+  position: absolute;
+  top: 4px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 188, 102, 0.55) 0%, rgba(172, 128, 93, 0.14) 55%, rgba(172, 128, 93, 0) 75%);
+  will-change: transform, opacity;
+  animation: nardLoaderAura 2.4s ease-in-out infinite;
+}
+
+.candle-loader__flame-wrap {
+  position: relative;
+  width: 14px;
+  height: 24px;
+  margin-bottom: -1px;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: nardLoaderFlame 1.9s ease-in-out infinite;
+}
+
+.candle-loader__flame-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: linear-gradient(180deg, #fff5cf 0%, #f1ae49 58%, #b66424 100%);
+}
+
+.candle-loader__flame-core {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 6px;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: #fffdf6;
+}
+
+.candle-loader__wick {
+  width: 2px;
+  height: 7px;
+  background: #221b16;
+  border-radius: 2px;
+  margin-bottom: -2px;
+  z-index: 2;
+}
+
+.candle-loader__wax-rim {
+  width: 40px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #f3ebe1, #e5d5c3);
+  border: 1px solid rgba(172, 128, 93, 0.35);
+  z-index: 2;
+  margin-bottom: -5px;
+}
+
+.candle-loader__vessel {
+  position: relative;
+  width: 42px;
+  height: 44px;
+  border-radius: 6px 6px 12px 12px;
+  background: linear-gradient(115deg, #b88a67 0%, #8a5b3c 55%, #5c3b25 100%);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.candle-loader__vessel-sheen {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 6px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(255, 248, 240, 0.28);
+}
+
+.candle-loader__base-shadow {
+  width: 46px;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: rgba(34, 27, 22, 0.14);
+}
+
+.candle-loader__label {
+  margin: 0;
+  font-family: var(--nard-font-serif, Georgia, serif);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  color: var(--nard-muted, #6a5b50);
+}
+
+.candle-loader--compact .candle-loader__label {
+  font-size: 0.94rem;
+}
+
+@keyframes nardLoaderFlame {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1, 1) rotate(-1.5deg);
+    opacity: 0.95;
+  }
+  35% {
+    transform: translate3d(0, -1px, 0) scale(1.06, 1.09) rotate(1.8deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(0, 0, 0) scale(0.96, 1.02) rotate(-2deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes nardLoaderAura {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-loader__aura,
+  .candle-loader__flame-wrap {
+    animation: none;
+  }
+}

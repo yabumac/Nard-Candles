@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { useAuth } from '../context/AuthContext';
 import './AddToCartButton.css';
 import LoginModal from './auth/LoginModal';
-import { apiUrl, notifyCartUpdated } from '../config/api';
+import { apiUrl, normalizeBirrPrice, notifyCartUpdated } from '../config/api';
 
 const AddToCartButton = memo(({ product }) => {
     const [isAdding, setIsAdding] = useState(false);
@@ -35,7 +35,7 @@ const AddToCartButton = memo(({ product }) => {
                 body: JSON.stringify({
                     product_id: product.id,
                     product_name: product.name,
-                    price: product.price,
+                    price: normalizeBirrPrice(product.price),
                     quantity: 1
                 })
             });

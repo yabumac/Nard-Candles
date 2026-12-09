@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  filter: drop-shadow(0 16px 26px rgba(34, 27, 22, 0.18));
+  transform: translateZ(0);
 }
 
 .candle-art-svg {
@@ -35,10 +35,12 @@
 
 .candle-flame {
   transform-origin: 55px 35px;
+  will-change: transform, opacity;
   animation: candleFlicker 2.8s ease-in-out infinite;
 }
 
 .candle-halo {
+  will-change: opacity;
   animation: candleGlowPulse 3.2s ease-in-out infinite;
 }
 
@@ -63,5 +65,12 @@
   }
   50% {
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-flame,
+  .candle-halo {
+    animation: none;
   }
 }

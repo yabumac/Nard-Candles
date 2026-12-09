@@ -120,6 +120,23 @@ class ProductSeeder extends Seeder
                 Product::create($product);
             }
         }
+
+        // Convert any remaining legacy USD-scale product or cart prices (< 100) by adding 2 zeros cleanly
+        Product::where('price', '>', 0)
+            ->where('price', '<', 100)
+            ->get()
+            ->each(function ($item) {
+                $item->price = floor((float) $item->price) * 100;
+                $item->save();
+            });
+
+        \App\Models\CartItem::where('price', '>', 0)
+            ->where('price', '<', 100)
+            ->get()
+            ->each(function ($cartItem) {
+                $cartItem->price = floor((float) $cartItem->price) * 100;
+                $cartItem->save();
+            });
     }
 
 }

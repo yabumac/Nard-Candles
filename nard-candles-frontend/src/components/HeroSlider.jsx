@@ -1,6 +1,7 @@
 import  { useState, useEffect } from 'react';
 import axios from 'axios';
 import { apiUrl, resolveMediaUrl } from '../config/api';
+import CandleLoader from './CandleLoader';
 
 const HeroSlider = () => {
     const [promotions, setPromotions] = useState([]);
@@ -30,7 +31,7 @@ const HeroSlider = () => {
                     ))}
                 </div>
             ) : (
-                <p>Loading promotions...</p>
+                <CandleLoader size="sm" label="Preparing sanctuary showcase..." />
             )}
         </div>
     );

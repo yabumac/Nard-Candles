@@ -13,6 +13,7 @@ const Register = () => {
         first_name: '',
         last_name: '',
         email: '',
+        phone_number: '',
         password: '',
         password_confirmation: ''
     });
@@ -35,6 +36,15 @@ const Register = () => {
                 if (!value) return 'Email is required';
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email format';
                 return '';
+
+            case 'phone_number': {
+                if (!value || !value.trim()) return 'Phone number is required for order & Chapa receipts';
+                const digits = value.replace(/[\s\-().]+/g, '');
+                if (!/^(\+?251|0)[79]\d{8}$/.test(digits)) {
+                    return 'Use Ethiopian format (e.g. 0911223344 or +251911223344)';
+                }
+                return '';
+            }
             
             case 'password':
                 if (!value) return 'Password is required';
@@ -118,13 +128,23 @@ const Register = () => {
         setError(null);
 
         try {
+            const rawDigits = String(formData.phone_number || '').replace(/[\s\-().]+/g, '');
+            const normalizedPhone = rawDigits.startsWith('+251')
+                ? `0${rawDigits.slice(4)}`
+                : rawDigits.startsWith('251') && rawDigits.length === 12
+                    ? `0${rawDigits.slice(3)}`
+                    : rawDigits;
+
             const response = await fetch(apiUrl('api/register'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({
+                    ...formData,
+                    phone_number: normalizedPhone,
+                }),
             });
 
             const data = await parseJsonResponse(response);
@@ -215,6 +235,23 @@ const Register = () => {
                         <span className="validation-icon"></span>
                         {getFieldError('email') && (
                             <div className="field-error">{getFieldError('email')}</div>
+                        )}
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="phone_number">Ethiopian Mobile Number</label>
+                        <input
+                            type="tel"
+                            id="phone_number"
+                            name="phone_number"
+                            value={formData.phone_number}
+                            onChange={handleChange}
+                            className={getInputClassName('phone_number')}
+                            placeholder="0911223344 or 0711223344"
+                        />
+                        <span className="validation-icon"></span>
+                        {getFieldError('phone_number') && (
+                            <div className="field-error">{getFieldError('phone_number')}</div>
                         )}
                     </div>
 

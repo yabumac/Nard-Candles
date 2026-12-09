@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import './post.css';
 import axios from 'axios';
 import { FaArrowRight, FaBookOpen, FaCalendarAlt, FaExternalLinkAlt, FaTimes, FaUser } from 'react-icons/fa';
+import CandleLoader from '../components/CandleLoader';
 import placeholderImage from '../assets/placeholder.svg';
 import { apiUrl, resolveMediaUrl } from '../config/api';
 
@@ -55,9 +56,7 @@ const Post = () => {
       <div className="post-container">
         <h1>The Nard Journal</h1>
         <p className="post-subtitle">Craft notes on clean wax chemistry, wick care, and botanical scent composition.</p>
-        <div className="loading-posts">
-          <div className="loading-spinner"></div>
-        </div>
+        <CandleLoader label="Unfolding The Nard Journal..." />
       </div>
     );
   }

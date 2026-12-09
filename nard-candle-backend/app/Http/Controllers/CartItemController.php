@@ -19,7 +19,13 @@ class CartItemController extends Controller
         }
         
         $cart = Cart::firstOrCreate(['user_id' => $user->id]);
-        $items = CartItem::where('cart_id', $cart->id)->get();
+        $items = CartItem::where('cart_id', $cart->id)->get()->map(function ($item) {
+            if ((float) $item->price > 0 && (float) $item->price < 100) {
+                $item->price = floor((float) $item->price) * 100;
+                $item->save();
+            }
+            return $item;
+        });
 
         return response()->json($items);
     }
@@ -45,9 +51,14 @@ class CartItemController extends Controller
 
             $cart = Cart::firstOrCreate(['user_id' => $user->id]);
 
+            $rawPrice = (float) $request->price;
+            $normalizedPrice = ($rawPrice > 0 && $rawPrice < 100)
+                ? floor($rawPrice) * 100
+                : round($rawPrice);
+
             $item = new CartItem([
                 'product_name' => $request->product_name,
-                'price' => $request->price,
+                'price' => $normalizedPrice,
                 'quantity' => $request->quantity,
             ]);
 

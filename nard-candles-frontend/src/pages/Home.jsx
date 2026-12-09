@@ -25,7 +25,7 @@ import CandleArt from '../components/CandleArt';
 import heroImage from '../assets/hero.png';
 import placeholderImage from '../assets/placeholder.svg';
 import axios from 'axios';
-import { apiUrl, formatBirr, getCandleNotes, resolveMediaUrl } from '../config/api';
+import { apiUrl, formatBirr, getCandleNotes, normalizeBirrPrice, resolveMediaUrl } from '../config/api';
 
 const DEFAULT_FEATURED_PRICES = {
   'lavender bliss': 1500,
@@ -57,7 +57,7 @@ const Home = () => {
         if (prodRes.status === 'fulfilled' && Array.isArray(prodRes.value.data)) {
           prodRes.value.data.forEach((p) => {
             if (p?.name && p?.price) {
-              priceByName[p.name.trim().toLowerCase()] = p.price;
+              priceByName[p.name.trim().toLowerCase()] = normalizeBirrPrice(p.price);
             }
           });
         }
@@ -71,7 +71,7 @@ const Home = () => {
             const nameKey = String(product.name || '').trim().toLowerCase();
             return {
               ...product,
-              price: product.price || priceByName[nameKey] || 1400 + (index % 4) * 200,
+              price: normalizeBirrPrice(product.price) || priceByName[nameKey] || 1400 + (index % 4) * 200,
               notes: getCandleNotes(product.name),
               image: resolveMediaUrl(product.image, placeholderImage),
             };
@@ -151,38 +151,31 @@ const Home = () => {
   };
 
   useEffect(() => {
-    // Enhanced scroll animation observer with both directions
-    observerRef.current = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        // Remove animate class when element is not in view
-        if (!entry.isIntersecting) {
-          entry.target.classList.remove('animate');
-          // Remove animation from children
-          const children = entry.target.querySelectorAll('.stagger-item');
-          children.forEach(child => {
-            child.classList.remove('animate');
-          });
-        } else {
-          // Add animation when element comes into view
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
           entry.target.classList.add('animate');
-          // Add stagger effect for child elements
           const children = entry.target.querySelectorAll('.stagger-item');
           children.forEach((child, index) => {
             setTimeout(() => {
               child.classList.add('animate');
-            }, index * 200);
+            }, Math.min(index, 5) * 90);
           });
-        }
-      });
-    }, {
-      threshold: [0.1, 0.3], // Multiple thresholds for smoother triggering
-      rootMargin: '0px 0px -100px 0px' // Slightly offset the trigger point
-    });
+          observerRef.current?.unobserve(entry.target);
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -60px 0px',
+      }
+    );
 
-    // Observe all animated elements
-    document.querySelectorAll('.fade-in-up, .fade-in-left, .fade-in-right, .split-reveal, .slide-in, .gallery, .stagger-item').forEach((element) => {
-      observerRef.current.observe(element);
-    });
+    document
+      .querySelectorAll('.fade-in-up, .fade-in-left, .fade-in-right, .split-reveal, .slide-in, .gallery, .stagger-item')
+      .forEach((element) => {
+        observerRef.current.observe(element);
+      });
 
     return () => {
       if (observerRef.current) {

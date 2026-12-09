@@ -63,11 +63,23 @@ export function resolveMediaUrl(path, fallback = '') {
 }
 
 /**
+ * Normalize legacy USD-scale values (< 100) into whole Ethiopian Birr by adding two zeros
+ * and dropping fractional cents (e.g., 14.56 -> 1400, 15.99 -> 1500).
+ */
+export function normalizeBirrPrice(amount) {
+  const num = Number.parseFloat(amount);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  if (num < 100) {
+    return Math.floor(num) * 100;
+  }
+  return Math.round(num);
+}
+
+/**
  * Format a numeric amount in Ethiopian Birr cleanly across the storefront.
  */
 export function formatBirr(amount) {
-  const num = Number.parseFloat(amount);
-  const safe = Number.isFinite(num) ? Math.round(num) : 0;
+  const safe = normalizeBirrPrice(amount);
   return `${safe.toLocaleString('en-US', {
     maximumFractionDigits: 0,
   })} Birr`;

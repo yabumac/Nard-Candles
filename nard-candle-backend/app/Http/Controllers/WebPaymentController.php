@@ -46,7 +46,10 @@ class WebPaymentController extends Controller
             }
 
             $totalAmount = $cart->items->sum(function ($item) {
-                return $item->quantity * $item->price;
+                $unitPrice = ((float) $item->price > 0 && (float) $item->price < 100)
+                    ? floor((float) $item->price) * 100
+                    : round((float) $item->price);
+                return $item->quantity * $unitPrice;
             });
             Log::info('Cart total calculated', ['total_amount' => $totalAmount]);
 
@@ -65,6 +68,10 @@ class WebPaymentController extends Controller
             }
             $validChapaPhone = preg_match('/^0[79]\d{8}$/', $rawPhone) ? $rawPhone : null;
             $phoneNumber = $validChapaPhone ?: ($user->phone_number ?: 'N/A');
+            if ($validChapaPhone !== null && empty($user->phone_number)) {
+                $user->phone_number = $validChapaPhone;
+                $user->save();
+            }
             $email = $user->email;
             
             // Email Debug Information
@@ -117,9 +124,12 @@ class WebPaymentController extends Controller
 
             // Prepare order items snapshot once for both demo and Chapa checkout
             $orderItems = $cart->items->map(function($item) {
+                $unitPrice = ((float) $item->price > 0 && (float) $item->price < 100)
+                    ? floor((float) $item->price) * 100
+                    : round((float) $item->price);
                 return [
                     'product_name' => $item->product_name,
-                    'price' => (float)$item->price,
+                    'price' => (float) $unitPrice,
                     'quantity' => $item->quantity
                 ];
             })->toArray();
@@ -177,13 +187,13 @@ class WebPaymentController extends Controller
                 $data['phone_number'] = $validChapaPhone;
             }
 
-            $frontendUrl = rtrim((string) env('FRONTEND_URL', ''), '/');
+            $frontendUrl = rtrim((string) (env('FRONTEND_URL') ?: $request->header('Origin', '')), '/');
             $isPublicFrontend = $frontendUrl
                 && preg_match('/^https?:\/\//i', $frontendUrl)
                 && stripos($frontendUrl, 'localhost') === false
                 && stripos($frontendUrl, '127.0.0.1') === false;
             if ($isPublicFrontend && filter_var($frontendUrl . '/my-orders', FILTER_VALIDATE_URL)) {
-                $data['return_url'] = $frontendUrl . '/my-orders';
+                $data['return_url'] = $frontendUrl . '/my-orders?tx_ref=' . urlencode($txRef);
             }
             
             // DEBUG: Log the exact payload being sent to Chapa
@@ -329,16 +339,29 @@ class WebPaymentController extends Controller
                     'status' => $existingOrder->status
                 ]);
 
-                // Update the order status if it's still pending
+                // Verify pending order with Chapa when configured before marking completed
                 if ($existingOrder->status === 'pending') {
-                    $existingOrder->status = 'completed';
-                    $existingOrder->paid_at = now();
-                    $existingOrder->save();
-                    
-                    \Illuminate\Support\Facades\Log::info("Updated order status from pending to completed", [
-                        'order_id' => $existingOrder->id,
-                        'tx_ref' => $txRef
-                    ]);
+                    $chapaKey = trim((string) (env('CHAPA_SECRET_KEY') ?: config('services.chapa.secret_key', '')));
+                    $verified = empty($chapaKey);
+                    if (!empty($chapaKey)) {
+                        $verifyResponse = Http::withHeaders([
+                            'Authorization' => 'Bearer ' . $chapaKey
+                        ])->timeout(30)->get("https://api.chapa.co/v1/transaction/verify/$txRef");
+                        if ($verifyResponse->successful() && ($verifyResponse['data']['status'] ?? '') === 'success') {
+                            $verified = true;
+                        }
+                    }
+
+                    if ($verified) {
+                        $existingOrder->status = 'completed';
+                        $existingOrder->paid_at = now();
+                        $existingOrder->save();
+
+                        \Illuminate\Support\Facades\Log::info("Updated order status from pending to completed", [
+                            'order_id' => $existingOrder->id,
+                            'tx_ref' => $txRef
+                        ]);
+                    }
                 }
                 
                 return response()->json([

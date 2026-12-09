@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiUrl, formatBirr } from '../config/api';
+import CandleLoader from '../components/CandleLoader';
 import LoginModal from '../components/auth/LoginModal';
 import './MyOrders.css';
 
@@ -17,16 +18,18 @@ const MyOrders = () => {
     
     useEffect(() => {
         if (user) {
-            // Check for any pending payments
             checkPendingPayment();
-            // Fetch orders
             fetchOrders();
+        } else {
+            setOrders([]);
+            setIsLoading(false);
         }
     }, [user]);
 
     const checkPendingPayment = async () => {
-        // Check both possible storage keys for transaction reference
-        const lastTxRef = localStorage.getItem('last_payment_tx_ref') || localStorage.getItem('current_tx_ref');
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryTxRef = urlParams.get('tx_ref') || urlParams.get('trx_ref');
+        const lastTxRef = queryTxRef || localStorage.getItem('last_payment_tx_ref') || localStorage.getItem('current_tx_ref');
         
         if (lastTxRef) {
             setCheckingPayment(true);
@@ -51,32 +54,27 @@ const MyOrders = () => {
                     clearTimeout(timeoutId);
                     
                     if (orderCheckResponse.ok) {
-                        // Order exists in our system, payment was successful
                         const orderData = await orderCheckResponse.json();
-                        
-                        setPaymentStatus({
-                            success: true,
-                            message: 'Your payment was successful! Your order has been confirmed in our system.',
-                            orderId: orderData.order_id,
-                            // Use order data instead of Chapa data for the receipt
-                            receiptData: {
-                                tx_ref: lastTxRef,
-                                amount: orderData.total_amount,
-                                currency: 'ETB',
-                                first_name: orderData.customer_name?.split(' ')[0] || '',
-                                last_name: orderData.customer_name?.split(' ').slice(1).join(' ') || '',
-                                email: orderData.customer_email || user?.email || '',
-                                phone_number: orderData.customer_phone || ''
-                            }
-                        });
-                        
-                        // Clear the saved tx_ref as it's been processed
-                        localStorage.removeItem('last_payment_tx_ref');
-                        localStorage.removeItem('current_tx_ref');
-                        
-                        // Refresh the orders list after successful payment
-                        fetchOrders();
-                        return;
+                        if ((orderData.status || '').toLowerCase() !== 'pending') {
+                            setPaymentStatus({
+                                success: true,
+                                message: 'Your payment was successful! Your order has been confirmed in our system.',
+                                orderId: orderData.order_id,
+                                receiptData: {
+                                    tx_ref: lastTxRef,
+                                    amount: orderData.total_amount,
+                                    currency: 'ETB',
+                                    first_name: orderData.customer_name?.split(' ')[0] || '',
+                                    last_name: orderData.customer_name?.split(' ').slice(1).join(' ') || '',
+                                    email: orderData.customer_email || user?.email || '',
+                                    phone_number: orderData.customer_phone || ''
+                                }
+                            });
+                            localStorage.removeItem('last_payment_tx_ref');
+                            localStorage.removeItem('current_tx_ref');
+                            fetchOrders();
+                            return;
+                        }
                     }
                     
                     // If order check failed, fall back to Chapa API
@@ -296,7 +294,11 @@ const MyOrders = () => {
     }
 
     if (isLoading && !paymentStatus) {
-        return <div className="orders-container"><p>Loading your orders...</p></div>;
+        return (
+            <div className="orders-container">
+                <CandleLoader label="Retrieving your orders..." />
+            </div>
+        );
     }
 
     return (
@@ -305,7 +307,7 @@ const MyOrders = () => {
             
             {checkingPayment && (
                 <div className="checking-payment">
-                    <p>Checking your recent payment status...</p>
+                    <CandleLoader size="sm" compact label="Confirming your recent payment..." />
                 </div>
             )}
             

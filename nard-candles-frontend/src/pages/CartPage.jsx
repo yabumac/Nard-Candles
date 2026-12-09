@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaShoppingBag } from 'react-icons/fa';
+import CandleLoader from '../components/CandleLoader';
 import { apiUrl, formatBirr, resolveMediaUrl } from '../config/api';
 import './CartPage.css';
 
@@ -124,7 +125,7 @@ const CartPage = () => {
     return (
       <div className="cart-container">
         <h1>Your Cart</h1>
-        <div className="loading-spinner">Loading cart...</div>
+        <CandleLoader label="Lighting your shopping bag..." />
       </div>
     );
   }

@@ -584,7 +584,8 @@
 
 .float-item {
   position: absolute;
-  animation: floatSoft 6s ease-in-out infinite;
+  will-change: transform;
+  animation: floatSoft 6.4s ease-in-out infinite;
 }
 
 .float-candle-primary {
@@ -608,6 +609,9 @@
   bottom: 16%;
   left: 16%;
   animation-delay: 1.8s;
+}
+
+.float-sprig-bottom svg {
   transform: rotate(-18deg);
 }
 
@@ -842,8 +846,14 @@
 }
 
 @keyframes floatSoft {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-item {
+    animation: none;
+  }
 }
 
 @media (max-width: 1100px) {

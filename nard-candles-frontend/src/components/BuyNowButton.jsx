@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LoginModal from './auth/LoginModal';
-import { apiUrl, notifyCartUpdated } from '../config/api';
+import { apiUrl, normalizeBirrPrice, notifyCartUpdated } from '../config/api';
 import './AddToCartButton.css'; // Reuse the same styles
 
 const BuyNowButton = ({ product }) => {
@@ -37,7 +37,7 @@ const BuyNowButton = ({ product }) => {
                 body: JSON.stringify({
                     product_id: product.id,
                     product_name: product.name,
-                    price: product.price,
+                    price: normalizeBirrPrice(product.price),
                     quantity: 1
                 })
             });

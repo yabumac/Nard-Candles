@@ -4,8 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import AddToCartButton from '../components/AddToCartButton';
 import BuyNowButton from '../components/BuyNowButton';
 import LoginModal from '../components/auth/LoginModal';
+import CandleLoader from '../components/CandleLoader';
 import placeholderImage from '../assets/placeholder.svg';
-import { apiUrl, formatBirr, getCandleNotes, notifyCartUpdated, resolveMediaUrl } from '../config/api';
+import { apiUrl, formatBirr, getCandleNotes, normalizeBirrPrice, notifyCartUpdated, resolveMediaUrl } from '../config/api';
 import './Products.css';
 
 const Products = () => {
@@ -53,6 +54,7 @@ const Products = () => {
 
                 const processedProducts = response.data.map(product => ({
                     ...product,
+                    price: normalizeBirrPrice(product.price),
                     image: resolveMediaUrl(product.image, placeholderImage)
                 }));
                 setProducts(processedProducts);
@@ -165,17 +167,7 @@ const Products = () => {
             </div>
 
             {loading ? (
-                <div className="products-grid">
-                    {[...Array(6)].map((_, index) => (
-                        <div key={index} className="product-card loading">
-                            <div className="skeleton skeleton-image"></div>
-                            <div className="product-details">
-                                <div className="skeleton skeleton-text" style={{width: '80%'}}></div>
-                                <div className="skeleton skeleton-text" style={{width: '40%'}}></div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <CandleLoader label="Curating the candle collection..." />
             ) : error ? (
                 <div className="error-container">
                     <p className="error-message">{error}</p>

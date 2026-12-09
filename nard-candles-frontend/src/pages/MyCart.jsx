@@ -1,10 +1,11 @@
 // src/pages/MyCart.jsx
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import PaymentDebug from '../components/PaymentDebug';
+import CandleLoader from '../components/CandleLoader';
+import LoginModal from '../components/auth/LoginModal';
 import { motion, AnimatePresence } from 'framer-motion';
-import { apiUrl, formatBirr, notifyCartUpdated, parseJsonResponse } from '../config/api';
+import { apiUrl, formatBirr, normalizeBirrPrice, notifyCartUpdated, parseJsonResponse } from '../config/api';
 import './MyCart.css';
 
 const MyCart = () => {
@@ -18,9 +19,11 @@ const MyCart = () => {
     const [gatewayUrl, setGatewayUrl] = useState(null);
     const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
     const [checkoutPhone, setCheckoutPhone] = useState('');
+    const [showLoginModal, setShowLoginModal] = useState(false);
     const autoPayTriggeredRef = useRef(false);
+    const phoneInputRef = useRef(null);
     
-    const { isAuthenticated, user } = useAuth();
+    const { isAuthenticated, user, login } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -53,10 +56,13 @@ const MyCart = () => {
         }
     };
 
-    // Fetch cart items
+    // Fetch cart items when authenticated; exit loading immediately for guests
     useEffect(() => {
         if (isAuthenticated) {
             fetchCartItems();
+        } else {
+            setCartItems([]);
+            setIsLoading(false);
         }
     }, [isAuthenticated]);
 
@@ -98,8 +104,14 @@ const MyCart = () => {
                 throw new Error('Failed to fetch cart items');
             }
             const data = await response.json();
-            console.log('Cart data received:', data);
-            setCartItems(data);
+            const normalized = Array.isArray(data)
+                ? data.map((item) => ({
+                    ...item,
+                    raw_price: parseFloat(item.price),
+                    price: normalizeBirrPrice(item.price),
+                }))
+                : [];
+            setCartItems(normalized);
             setError(null);
         } catch (err) {
             setError('Error loading cart: ' + err.message);
@@ -216,6 +228,15 @@ const MyCart = () => {
         navigate('/profile');
     };
     
+    const normalizeEthiopianPhone = (value) => {
+        const clean = String(value || '').replace(/[\s\-().]+/g, '');
+        if (clean.startsWith('+251')) return `0${clean.slice(4)}`;
+        if (clean.startsWith('251') && clean.length === 12) return `0${clean.slice(3)}`;
+        return clean;
+    };
+
+    const isValidEthiopianPhone = (value) => /^0[79]\d{8}$/.test(normalizeEthiopianPhone(value));
+
     const initiatePayment = async () => {
         if (cartItems.length === 0) {
             setCheckoutStatus('Your cart is empty');
@@ -227,7 +248,7 @@ const MyCart = () => {
             return;
         }
 
-        setCheckoutStatus('Initializing payment...');
+        setCheckoutStatus('Preparing your order...');
         setGatewayUrl(null);
         setShowProfileWarning(false);
         setDebugPayload(null); // Reset any previous debug data
@@ -236,6 +257,65 @@ const MyCart = () => {
         try {
             const token = localStorage.getItem('token');
             logDebug('payment', { action: 'start', token_exists: !!token });
+
+            // Upgrade any legacy <100 server cart items (e.g. 15.99 -> 1500) before initiating Chapa
+            const legacyItems = cartItems.filter((item) => Number.isFinite(item.raw_price) && item.raw_price > 0 && item.raw_price < 100);
+            if (legacyItems.length > 0) {
+                for (const item of legacyItems) {
+                    const updatedPrice = normalizeBirrPrice(item.raw_price);
+                    await fetch(apiUrl('api/cart/remove'), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ item_id: item.id })
+                    });
+                    await fetch(apiUrl('api/cart/add'), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            product_id: item.product_id || item.id,
+                            product_name: item.product_name,
+                            price: updatedPrice,
+                            quantity: item.quantity
+                        })
+                    });
+                }
+                notifyCartUpdated();
+            }
+
+            // If user entered an Ethiopian phone at checkout, save it on profile so Chapa always accepts it
+            const normalizedCheckoutPhone = checkoutPhone.trim() ? normalizeEthiopianPhone(checkoutPhone) : '';
+            if (isValidEthiopianPhone(normalizedCheckoutPhone) && normalizeEthiopianPhone(user?.phone_number) !== normalizedCheckoutPhone) {
+                try {
+                    const profRes = await fetch(apiUrl('api/user/update-profile'), {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            first_name: user?.first_name || 'Nard',
+                            last_name: user?.last_name || 'Customer',
+                            email: user?.email,
+                            phone_number: normalizedCheckoutPhone,
+                        })
+                    });
+                    if (profRes.ok) {
+                        const profData = await parseJsonResponse(profRes);
+                        if (profData.user) {
+                            login({ ...user, ...profData.user }, token);
+                        }
+                    }
+                } catch (profErr) {
+                    console.warn('Could not sync checkout phone to profile:', profErr);
+                }
+            }
             
             // Create request configuration to log
             const requestConfig = {
@@ -251,7 +331,7 @@ const MyCart = () => {
                 first_name: user?.first_name || 'Missing',
                 last_name: user?.last_name || 'Missing',
                 email: user?.email || 'Missing',
-                phone_number: checkoutPhone.trim() || user?.phone_number || 'Optional'
+                phone_number: normalizedCheckoutPhone || user?.phone_number || 'Optional'
             };
             
             setDebugPayload({
@@ -270,7 +350,7 @@ const MyCart = () => {
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    ...(checkoutPhone.trim() ? { phone_number: checkoutPhone.trim() } : {})
+                    ...(normalizedCheckoutPhone ? { phone_number: normalizedCheckoutPhone } : {})
                 })
             });
             
@@ -311,7 +391,14 @@ const MyCart = () => {
                     setCheckoutStatus('Chapa checkout opened in a new tab. You can also open it or check your order status below.');
                 }
             } else {
-                setCheckoutStatus(`Payment failed: ${data.error || 'Unknown error'}`);
+                const detailMsg = typeof data?.details?.message === 'string' ? data.details.message : '';
+                const combinedMsg = detailMsg || data.error || 'Payment initialization failed.';
+                if (combinedMsg.toLowerCase().includes('phone')) {
+                    setCheckoutStatus('Please enter a valid Ethiopian mobile number above (e.g. 0911223344) and click Proceed to Payment.');
+                    phoneInputRef.current?.focus();
+                } else {
+                    setCheckoutStatus(`Payment failed: ${combinedMsg}`);
+                }
                 
                 // If we need to redirect to profile, show warning
                 if (data.redirect_to_profile) {
@@ -335,7 +422,35 @@ const MyCart = () => {
                 exit="exit"
                 variants={containerVariants}
             >
-                <div className="loading-spinner">Loading your cart...</div>
+                <CandleLoader label="Lighting your shopping bag..." />
+            </motion.div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return (
+            <motion.div
+                className="cart-container"
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                variants={containerVariants}
+            >
+                <h1>My Shopping Cart</h1>
+                <div className="empty-cart">
+                    <p>Sign in to view your shopping bag and complete checkout.</p>
+                    <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => setShowLoginModal(true)}
+                    >
+                        Sign In
+                    </button>
+                </div>
+                <LoginModal
+                    isOpen={showLoginModal}
+                    onClose={() => setShowLoginModal(false)}
+                />
             </motion.div>
         );
     }
@@ -436,13 +551,14 @@ const MyCart = () => {
                         </div>
                         
                         <div className="cart-phone-field">
-                            <label htmlFor="checkout-phone">Ethiopian Mobile / Telebirr (Optional)</label>
+                            <label htmlFor="checkout-phone">Ethiopian Mobile / Telebirr (e.g. 0911223344)</label>
                             <input
+                                ref={phoneInputRef}
                                 id="checkout-phone"
                                 type="tel"
                                 value={checkoutPhone}
                                 onChange={(e) => setCheckoutPhone(e.target.value)}
-                                placeholder="09xxxxxxxx or 07xxxxxxxx (leave blank if not needed)"
+                                placeholder="09xxxxxxxx or 07xxxxxxxx"
                                 className="cart-phone-input"
                             />
                         </div>
@@ -455,6 +571,10 @@ const MyCart = () => {
                                 {isSubmittingPayment ? 'Processing Payment...' : 'Proceed to Payment'}
                             </button>
                         </div>
+
+                        {isSubmittingPayment && (
+                            <CandleLoader size="sm" compact label="Connecting to Chapa gateway..." />
+                        )}
                         
                             <AnimatePresence>
                         {checkoutStatus && (
