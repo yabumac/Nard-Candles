@@ -1,0 +1,67 @@
+.candle-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 26px rgba(34, 27, 22, 0.18));
+}
+
+.candle-art-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.candle-art--sm {
+  width: 68px;
+  height: auto;
+}
+
+.candle-art--md {
+  width: 112px;
+  height: auto;
+}
+
+.candle-art--lg {
+  width: 138px;
+  height: auto;
+}
+
+.candle-art--sprig {
+  filter: none;
+  width: 64px;
+  opacity: 0.72;
+}
+
+.candle-flame {
+  transform-origin: 55px 35px;
+  animation: candleFlicker 2.8s ease-in-out infinite;
+}
+
+.candle-halo {
+  animation: candleGlowPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes candleFlicker {
+  0%, 100% {
+    transform: scale(1) rotate(-1deg);
+    opacity: 0.96;
+  }
+  30% {
+    transform: scale(1.04, 1.07) rotate(1.5deg);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(0.97, 1.02) rotate(-2deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes candleGlowPulse {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}

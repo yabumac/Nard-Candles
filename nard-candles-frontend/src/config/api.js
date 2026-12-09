@@ -61,3 +61,22 @@ export function resolveMediaUrl(path, fallback = '') {
 
   return `${API_BASE_URL}/storage/${clean}`;
 }
+
+/**
+ * Format a numeric amount in Ethiopian Birr cleanly across the storefront.
+ */
+export function formatBirr(amount) {
+  const num = Number.parseFloat(amount);
+  const safe = Number.isFinite(num) ? num : 0;
+  return `${safe.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} Birr`;
+}
+
+/**
+ * Broadcast an event so header cart counters refresh immediately on cart mutations.
+ */
+export function notifyCartUpdated() {
+  window.dispatchEvent(new CustomEvent('cartUpdated'));
+}

@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { useAuth } from '../context/AuthContext';
 import './AddToCartButton.css';
 import LoginModal from './auth/LoginModal';
-import { apiUrl } from '../config/api';
+import { apiUrl, notifyCartUpdated } from '../config/api';
 
 const AddToCartButton = memo(({ product }) => {
     const [isAdding, setIsAdding] = useState(false);
@@ -40,6 +40,7 @@ const AddToCartButton = memo(({ product }) => {
                 throw new Error('Failed to add to cart');
             }
 
+            notifyCartUpdated();
             setMessage({ type: 'success', text: 'Added to cart!' });
             setTimeout(() => setMessage(null), 3000);
         } catch (error) {

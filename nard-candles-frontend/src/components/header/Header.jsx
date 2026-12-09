@@ -14,39 +14,61 @@ const Header = ({ cartProducts = [] }) => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+  const [isLoadingCart, setIsLoadingCart] = useState(false);
   
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
-  // Fetch cart count
+  // Fetch cart count and keep synchronized on cart updates
   useEffect(() => {
+    let isMounted = true;
+
     const fetchCartCount = async () => {
-      if (!isAuthenticated) return;
-      
+      if (!isAuthenticated) {
+        if (isMounted) {
+          setCartCount(0);
+          setIsLoadingCart(false);
+        }
+        return;
+      }
+
+      if (isMounted) {
+        setIsLoadingCart(true);
+      }
+
       try {
         const token = localStorage.getItem('token');
         const response = await fetch(apiUrl('api/cart'), {
           headers: {
+            'Accept': 'application/json',
             'Authorization': `Bearer ${token}`
           }
         });
-        
-        if (response.ok) {
+
+        if (response.ok && isMounted) {
           const cartItems = await response.json();
-          // Calculate total items
-          const totalItems = cartItems.reduce((total, item) => total + item.quantity, 0);
+          const list = Array.isArray(cartItems) ? cartItems : [];
+          const totalItems = list.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
           setCartCount(totalItems);
         }
       } catch (error) {
         console.error("Error fetching cart count:", error);
+      } finally {
+        if (isMounted) {
+          setIsLoadingCart(false);
+        }
       }
     };
-    
+
     fetchCartCount();
-    // Set interval to update cart count every 30 seconds
+    window.addEventListener('cartUpdated', fetchCartCount);
     const interval = setInterval(fetchCartCount, 30000);
-    
-    return () => clearInterval(interval);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+      window.removeEventListener('cartUpdated', fetchCartCount);
+    };
   }, [isAuthenticated, user]);
 
   // Toggles the Hamburger Menu
@@ -131,8 +153,14 @@ const Header = ({ cartProducts = [] }) => {
               <li><Link to="/about" onClick={toggleMenu}><FontAwesomeIcon icon={faInfoCircle} /> About Us</Link></li>
               <li className="nav-item">
                 <Link to="/my-cart" className="nav-link cart-nav-link" onClick={toggleMenu}>
-                  <FontAwesomeIcon icon={faShoppingCart} /> Cart
-                  {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                  <FontAwesomeIcon
+                    icon={faShoppingCart}
+                    className={isLoadingCart && cartCount === 0 ? 'cart-icon-loading' : ''}
+                  />
+                  <span>Cart</span>
+                  {isAuthenticated && cartCount > 0 && (
+                    <span className="cart-badge">{cartCount}</span>
+                  )}
                 </Link>
               </li>
             </ul>

@@ -55,7 +55,7 @@ class WebPaymentController extends Controller
             // Get user info from the authenticated user
             $firstName = $user->first_name ?? $user->name ?? 'Customer';
             $lastName = $user->last_name ?? '';
-            $phoneNumber = $user->phone_number ?? '0000000000';
+            $phoneNumber = !empty($user->phone_number) ? $user->phone_number : '0911000000';
             $email = $user->email;
             
             // Email Debug Information
@@ -104,30 +104,9 @@ class WebPaymentController extends Controller
                 'email' => $email
             ]);
 
-            // IMPORTANT: Construct the exact payload format Chapa expects
-            $data = [
-                'amount' => $totalAmount,
-                'currency' => "ETB",
-                'email' => $email,
-                'first_name' => $firstName,
-                'last_name' => $lastName,
-                'phone_number' => $phoneNumber,
-                'tx_ref' => $txRef,
-                'return_url' => '', // Empty return URL to prevent automatic redirect
-                'customization' => [
-                    'title' => 'Nard Candles',
-                    'description' => 'Payment for candle order',
-                ],
-            ];
-            
-            // DEBUG: Log the exact payload being sent to Chapa
-            Log::debug('CHAPA PAYMENT DEBUG - Exact payload being sent', [
-                'payload' => $data,
-                'authorization' => 'Bearer ' . substr(env('CHAPA_SECRET_KEY'), 0, 5) . '...' // Show first 5 chars for security
-            ]);
+            $chapaKey = trim((string) (env('CHAPA_SECRET_KEY') ?: config('services.chapa.secret_key', '')));
 
-            // IMPORTANT: Create a pending order in the database BEFORE initiating payment
-            // This ensures we have the order record regardless of payment API success
+            // Prepare order items snapshot once for both demo and Chapa checkout
             $orderItems = $cart->items->map(function($item) {
                 return [
                     'product_name' => $item->product_name,
@@ -135,19 +114,79 @@ class WebPaymentController extends Controller
                     'quantity' => $item->quantity
                 ];
             })->toArray();
+
+            // When CHAPA_SECRET_KEY is unset (local / demo deployments), complete a real DB demo order cleanly
+            if (empty($chapaKey)) {
+                $order = Order::create([
+                    'user_id' => $user->id,
+                    'tx_ref' => $txRef,
+                    'total_amount' => $totalAmount,
+                    'status' => 'completed',
+                    'order_items' => $orderItems,
+                    'payment_method' => 'chapa-demo',
+                    'customer_email' => $email,
+                    'customer_name' => trim("$firstName $lastName"),
+                    'customer_phone' => $phoneNumber,
+                    'paid_at' => now(),
+                ]);
+
+                CartItem::where('cart_id', $cart->id)->delete();
+
+                Log::info('Demo checkout completed (CHAPA_SECRET_KEY not configured)', [
+                    'order_id' => $order->id,
+                    'tx_ref' => $txRef,
+                    'total_amount' => $totalAmount,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'demo_mode' => true,
+                    'order_id' => $order->id,
+                    'tx_ref' => $txRef,
+                    'amount' => $totalAmount,
+                    'currency' => 'ETB',
+                    'message' => 'Order confirmed! Your demonstration order has been recorded in Birr.',
+                ]);
+            }
+
+            // IMPORTANT: Construct the exact payload format Chapa expects
+            $data = [
+                'amount' => number_format((float) $totalAmount, 2, '.', ''),
+                'currency' => "ETB",
+                'email' => $email,
+                'first_name' => $firstName,
+                'last_name' => $lastName ?: 'Customer',
+                'phone_number' => $phoneNumber,
+                'tx_ref' => $txRef,
+                'customization' => [
+                    'title' => 'Nard Candles',
+                    'description' => 'Payment for candle order',
+                ],
+            ];
+
+            $frontendUrl = rtrim((string) env('FRONTEND_URL', ''), '/');
+            if ($frontendUrl && filter_var($frontendUrl . '/my-orders', FILTER_VALIDATE_URL)) {
+                $data['return_url'] = $frontendUrl . '/my-orders';
+            }
             
-            // Create pending order
+            // DEBUG: Log the exact payload being sent to Chapa
+            Log::debug('CHAPA PAYMENT DEBUG - Exact payload being sent', [
+                'payload' => $data,
+                'authorization' => 'Bearer ' . substr($chapaKey, 0, 5) . '...'
+            ]);
+
+            // Create pending order in the database BEFORE initiating Chapa checkout
             $order = Order::create([
                 'user_id' => $user->id,
                 'tx_ref' => $txRef,
                 'total_amount' => $totalAmount,
-                'status' => 'pending', // Start with pending status
+                'status' => 'pending',
                 'order_items' => $orderItems,
                 'payment_method' => 'chapa',
                 'customer_email' => $email,
-                'customer_name' => "$firstName $lastName",
+                'customer_name' => trim("$firstName $lastName"),
                 'customer_phone' => $phoneNumber,
-                'paid_at' => null, // Will be updated when payment is confirmed
+                'paid_at' => null,
             ]);
             
             Log::info("Created pending order before payment initiation", [
@@ -157,7 +196,7 @@ class WebPaymentController extends Controller
             ]);
 
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . env('CHAPA_SECRET_KEY')
+                'Authorization' => 'Bearer ' . $chapaKey
             ])
             ->timeout(120)
             ->post('https://api.chapa.co/v1/transaction/initialize', $data);
@@ -169,14 +208,14 @@ class WebPaymentController extends Controller
                 'body' => $response->json()
             ]);
 
-            if ($response->successful()) {
+            if ($response->successful() && isset($response['data']['checkout_url'])) {
                 Log::info('Payment initiated successfully', [
                     'payment_url' => $response['data']['checkout_url'],
                     'tx_ref' => $txRef
                 ]);
                 
                 // Store checkout URL with the order
-                $order->checkout_url = $response['data']['checkout_url'] ?? null;
+                $order->checkout_url = $response['data']['checkout_url'];
                 $order->save();
                 
                 return response()->json([
@@ -184,6 +223,7 @@ class WebPaymentController extends Controller
                     'payment_url' => $response['data']['checkout_url'],
                     'tx_ref' => $txRef,
                     'amount' => $totalAmount,
+                    'currency' => 'ETB',
                     'message' => 'After payment, please take time to view the receipt before returning to our site.',
                     'debug_info' => [
                         'email_used' => $email,
@@ -201,17 +241,21 @@ class WebPaymentController extends Controller
                     'status' => $response->status()
                 ]);
                 
-                // Extract validation errors if present
+                // Extract both string and validation array errors if present
                 $errorDetails = $response->json();
                 $errorMessage = 'Payment initialization failed.';
                 
-                if (isset($errorDetails['message']) && is_array($errorDetails['message'])) {
-                    $errors = [];
-                    foreach ($errorDetails['message'] as $field => $messages) {
-                        $errors[] = ucfirst($field) . ': ' . implode(', ', $messages);
-                    }
-                    if (!empty($errors)) {
-                        $errorMessage = implode('. ', $errors);
+                if (isset($errorDetails['message'])) {
+                    if (is_array($errorDetails['message'])) {
+                        $errors = [];
+                        foreach ($errorDetails['message'] as $field => $messages) {
+                            $errors[] = ucfirst($field) . ': ' . (is_array($messages) ? implode(', ', $messages) : $messages);
+                        }
+                        if (!empty($errors)) {
+                            $errorMessage = implode('. ', $errors);
+                        }
+                    } elseif (is_string($errorDetails['message']) && trim($errorDetails['message']) !== '') {
+                        $errorMessage = $errorDetails['message'];
                     }
                 }
                 

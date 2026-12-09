@@ -1,24 +1,26 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  FaGem,
+  FaLeaf,
+  FaLightbulb,
+  FaSpa,
+  FaPalette,
+  FaSeedling,
+  FaGift,
+  FaRecycle,
+  FaGlobeAfrica,
+} from 'react-icons/fa';
+import CandleArt from '../components/CandleArt';
+import atelierPhoto from '../assets/about-atelier.jpg';
 import './About.css';
 
 const About = () => {
   const observerRef = useRef(null);
-  const missionRef = useRef(null);
-
-  useEffect(() => {
-    // Auto-scroll to mission section after a short delay
-    const timer = setTimeout(() => {
-      if (missionRef.current) {
-        missionRef.current.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 1000); // 1 second delay to allow for initial animations
-
-    return () => clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     observerRef.current = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('animate');
         }
@@ -38,51 +40,74 @@ const About = () => {
 
   return (
     <div className="about-container">
-      {/* Hero Section */}
+      {/* Editorial Heritage Hero */}
       <section className="about-hero animate-on-scroll fade-down">
-        <div className="hero-content">
-          <h1>About Nard Candles</h1>
-          <div className="hero-description">
-            <p>
-              Welcome to <strong>Nard Candles</strong>, where luxury meets craftsmanship. 
-              We specialize in creating and selling luxury scented candles that are designed 
-              to elevate any space with their premium fragrances and elegant, handcrafted designs.
-            </p>
+        <div className="section-content about-hero-grid">
+          <div className="hero-content">
+            <div className="about-eyebrow">
+              <span className="about-eyebrow-rule" />
+              <span>Our Heritage &amp; Atelier</span>
+            </div>
+            <h1>
+              Crafted by Hand,
+              <span className="about-title-accent">Poured for Serenity</span>
+            </h1>
+            <div className="hero-description">
+              <p>
+                Welcome to <strong>Nard Candles</strong>, where Ethiopian hospitality meets quiet botanical craft.
+                Every vessel is hand-poured in small batches using natural beeswax, pure soy blends,
+                and fine essential oils designed to ground your space in warmth and understated elegance.
+              </p>
+            </div>
+            <div className="about-hero-actions">
+              <Link to="/products" className="about-cta-primary">
+                Explore Collection
+              </Link>
+              <Link to="/custom-orders" className="about-cta-link">
+                Commission Custom Pieces &rarr;
+              </Link>
+            </div>
           </div>
-          <div className="floating-candles">
-            <div className="candle-icon">🕯️</div>
-            <div className="candle-icon">🕯️</div>
-            <div className="candle-icon">🕯️</div>
+
+          <div className="about-hero-visual">
+            <div className="about-editorial-frame">
+              <img src={atelierPhoto} alt="Handcrafted marbled Nard Candles glowing in the atelier" />
+              <div className="about-frame-caption">
+                <span>Est. 2020</span>
+                <p>Small-Batch Natural Pouring · Addis Ababa</p>
+              </div>
+            </div>
+            <div className="about-floating-candle" aria-hidden="true">
+              <CandleArt variant="amber-jar" size="md" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Mission Section */}
-      <section ref={missionRef} className="mission-section animate-on-scroll slide-up">
+      <section className="mission-section animate-on-scroll slide-up">
         <div className="section-content">
-        <h2>Our Mission</h2>
+          <h2>Our Mission</h2>
           <div className="decorative-line"></div>
           <p>
-            At Nard Candles, we believe that a well-crafted candle can do more than just provide light; 
-            it can enhance your home, create memorable moments, and offer a touch of luxury to everyday life. 
-            Our mission is to bring warmth, comfort, and elegance to every room through our meticulously 
-            designed candles.
+            At Nard Candles, we believe a thoughtfully crafted candle does far more than illuminate a room;
+            it anchors quiet rituals, preserves cherished memories, and infuses everyday living with serene sophistication.
           </p>
           <div className="mission-values">
-            <div className="value-card animate-on-scroll fade-in" style={{ animationDelay: '0.2s' }}>
-              <span className="value-icon">✨</span>
+            <div className="value-card animate-on-scroll fade-in">
+              <span className="value-icon" aria-hidden="true"><FaGem /></span>
               <h3>Quality</h3>
-              <p>Premium materials and expert craftsmanship</p>
+              <p>Refined natural materials and meticulous small-batch craftsmanship</p>
             </div>
-            <div className="value-card animate-on-scroll fade-in" style={{ animationDelay: '0.4s' }}>
-              <span className="value-icon">🌿</span>
+            <div className="value-card animate-on-scroll fade-in">
+              <span className="value-icon" aria-hidden="true"><FaLeaf /></span>
               <h3>Sustainability</h3>
-              <p>Eco-friendly practices and materials</p>
+              <p>Clean-burning plant and beeswax blends paired with mindful packaging</p>
             </div>
-            <div className="value-card animate-on-scroll fade-in" style={{ animationDelay: '0.6s' }}>
-              <span className="value-icon">💝</span>
+            <div className="value-card animate-on-scroll fade-in">
+              <span className="value-icon" aria-hidden="true"><FaLightbulb /></span>
               <h3>Innovation</h3>
-              <p>Continuous improvement and creativity</p>
+              <p>Contemporary sculptural forms paired with timeless aromatic notes</p>
             </div>
           </div>
         </div>
@@ -93,52 +118,52 @@ const About = () => {
         <h2>What Sets Us Apart</h2>
         <div className="decorative-line"></div>
         <div className="features-grid">
-          <div className="feature-card animate-on-scroll fade-in" style={{ animationDelay: '0.2s' }}>
-            <div className="feature-icon">🌺</div>
+          <div className="feature-card animate-on-scroll fade-in">
+            <div className="feature-icon" aria-hidden="true"><FaSpa /></div>
             <h3>Premium Fragrances</h3>
-            <p>Carefully selected high-quality fragrances that fill your space with warmth and character.</p>
+            <p>Layered botanical blends balanced for an enduring, soothing scent throw.</p>
             <div className="hover-content">
               <ul>
                 <li>Natural essential oils</li>
-                <li>Long-lasting scents</li>
-                <li>Unique blends</li>
+                <li>Long-lasting scent throw</li>
+                <li>Signature atelier blends</li>
               </ul>
             </div>
           </div>
-          <div className="feature-card animate-on-scroll fade-in" style={{ animationDelay: '0.4s' }}>
-            <div className="feature-icon">🎨</div>
+          <div className="feature-card animate-on-scroll fade-in">
+            <div className="feature-icon" aria-hidden="true"><FaPalette /></div>
             <h3>Handcrafted Designs</h3>
-            <p>Each candle is handcrafted with precision and care for unique, elegant results.</p>
+            <p>Every taper, pillar, and stoneware vessel is finished by hand for singular character.</p>
             <div className="hover-content">
               <ul>
-                <li>Artistic patterns</li>
-                <li>Custom designs</li>
-                <li>Elegant finishing</li>
+                <li>Sculptural silhouettes</li>
+                <li>Bespoke palettes</li>
+                <li>Artisanal finishing</li>
               </ul>
             </div>
           </div>
-          <div className="feature-card animate-on-scroll fade-in" style={{ animationDelay: '0.6s' }}>
-            <div className="feature-icon">🌱</div>
+          <div className="feature-card animate-on-scroll fade-in">
+            <div className="feature-icon" aria-hidden="true"><FaSeedling /></div>
             <h3>Natural Ingredients</h3>
-            <p>We use natural ingredients like soy wax and essential oils for a clean burn.</p>
+            <p>Unbleached cotton wicks paired with pure soy wax and golden Ethiopian beeswax.</p>
             <div className="hover-content">
               <ul>
-                <li>Soy-based wax</li>
-                <li>Natural dyes</li>
-                <li>Clean burning</li>
+                <li>Soy &amp; beeswax blend</li>
+                <li>Botanical pigments</li>
+                <li>Soot-free clean burn</li>
               </ul>
             </div>
           </div>
-          <div className="feature-card animate-on-scroll fade-in" style={{ animationDelay: '0.8s' }}>
-            <div className="feature-icon">🎁</div>
-            <h3>Versatile Use</h3>
-            <p>Perfect for any occasion, from everyday ambiance to special events.</p>
+          <div className="feature-card animate-on-scroll fade-in">
+            <div className="feature-icon" aria-hidden="true"><FaGift /></div>
+            <h3>Versatile Gifting</h3>
+            <p>Tailored linen keepsake packaging suited for intimate gatherings and milestones.</p>
             <div className="hover-content">
               <ul>
-                <li>Gift-ready</li>
-                <li>Event-specific</li>
-                <li>Home decor</li>
-        </ul>
+                <li>Keepsake wrapping</li>
+                <li>Wedding &amp; event sets</li>
+                <li>Interior styling</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -149,32 +174,32 @@ const About = () => {
         <h2>Our Journey</h2>
         <div className="decorative-line"></div>
         <div className="timeline">
-          <div className="timeline-item animate-on-scroll fade-in" style={{ animationDelay: '0.2s' }}>
+          <div className="timeline-item animate-on-scroll fade-in">
             <span className="year">2020</span>
             <div className="timeline-content">
               <h3>The Beginning</h3>
-              <p>Started as a passion project in a small kitchen, experimenting with scents and designs.</p>
+              <p>Started as a quiet passion project perfecting clean natural wax formulas and essential oil ratios.</p>
             </div>
           </div>
-          <div className="timeline-item animate-on-scroll fade-in" style={{ animationDelay: '0.4s' }}>
+          <div className="timeline-item animate-on-scroll fade-in">
             <span className="year">2021</span>
             <div className="timeline-content">
-              <h3>Growing Success</h3>
-              <p>Expanded our collection and established our first workshop.</p>
+              <h3>Atelier Foundations</h3>
+              <p>Expanded into our dedicated pouring studio and introduced custom artisanal pillar molds.</p>
             </div>
           </div>
-          <div className="timeline-item animate-on-scroll fade-in" style={{ animationDelay: '0.6s' }}>
+          <div className="timeline-item animate-on-scroll fade-in">
             <span className="year">2022</span>
             <div className="timeline-content">
-              <h3>Innovation</h3>
-              <p>Introduced new sustainable practices and custom design services.</p>
+              <h3>Botanical Signature</h3>
+              <p>Launched sustainable vessel refills and bespoke scent consultations for special occasions.</p>
             </div>
           </div>
-          <div className="timeline-item animate-on-scroll fade-in" style={{ animationDelay: '0.8s' }}>
-            <span className="year">2023</span>
+          <div className="timeline-item animate-on-scroll fade-in">
+            <span className="year">Today</span>
             <div className="timeline-content">
-              <h3>Today</h3>
-              <p>A beloved brand known for quality, creativity, and customer satisfaction.</p>
+              <h3>Trusted Sanctuary</h3>
+              <p>Celebrated across Addis Ababa and beyond for serene design, pure burn, and thoughtful gifting.</p>
             </div>
           </div>
         </div>
@@ -183,28 +208,28 @@ const About = () => {
       {/* Sustainability Section */}
       <section className="sustainability-section animate-on-scroll slide-up">
         <div className="section-content">
-        <h2>Commitment to Sustainability</h2>
+          <h2>Commitment to Sustainability</h2>
           <div className="decorative-line"></div>
           <div className="sustainability-content">
             <div className="sustainability-text">
               <p>
-                We are committed to sustainability in every aspect of our business. From using eco-friendly 
-                packaging to selecting renewable resources like soy wax, our focus is on creating products 
-                that not only bring joy to our customers but also respect the planet.
+                Responsible sourcing guides every decision in our workshop. From recyclable Kraft and linen
+                wraps to locally sourced natural beeswax and reusable stoneware vessels, our process honors
+                both craft and environment.
               </p>
             </div>
             <div className="eco-badges">
-              <div className="eco-badge animate-on-scroll fade-in" style={{ animationDelay: '0.2s' }}>
-                <span className="badge-icon">♻️</span>
-                <p>Eco-Friendly Packaging</p>
+              <div className="eco-badge animate-on-scroll fade-in">
+                <span className="badge-icon" aria-hidden="true"><FaRecycle /></span>
+                <p>Recyclable Wraps</p>
               </div>
-              <div className="eco-badge animate-on-scroll fade-in" style={{ animationDelay: '0.4s' }}>
-                <span className="badge-icon">🌱</span>
-                <p>Sustainable Materials</p>
+              <div className="eco-badge animate-on-scroll fade-in">
+                <span className="badge-icon" aria-hidden="true"><FaSeedling /></span>
+                <p>Botanical Wax</p>
               </div>
-              <div className="eco-badge animate-on-scroll fade-in" style={{ animationDelay: '0.6s' }}>
-                <span className="badge-icon">🌍</span>
-                <p>Carbon Neutral</p>
+              <div className="eco-badge animate-on-scroll fade-in">
+                <span className="badge-icon" aria-hidden="true"><FaGlobeAfrica /></span>
+                <p>Mindful Craft</p>
               </div>
             </div>
           </div>

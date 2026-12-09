@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LoginModal from './auth/LoginModal';
-import { apiUrl } from '../config/api';
+import { apiUrl, notifyCartUpdated } from '../config/api';
 import './AddToCartButton.css'; // Reuse the same styles
 
 const BuyNowButton = ({ product }) => {
@@ -46,6 +46,7 @@ const BuyNowButton = ({ product }) => {
                 throw new Error('Failed to add to cart');
             }
 
+            notifyCartUpdated();
             setMessage({ type: 'success', text: 'Product added! Proceeding to checkout...' });
             
             // Step 2: Redirect to cart for payment processing

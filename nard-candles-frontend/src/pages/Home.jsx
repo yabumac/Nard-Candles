@@ -10,6 +10,18 @@ import './Home.css';
 // import mostLiked2 from '../assets/mostLiked2.jpg';
 // import mostLiked3 from '../assets/mostLiked3.jpg';
 import { Link, useNavigate } from "react-router-dom";
+import {
+  FaFilm,
+  FaPalette,
+  FaSpa,
+  FaGift,
+  FaGem,
+  FaLeaf,
+  FaHeart,
+  FaHome,
+  FaRecycle,
+} from 'react-icons/fa';
+import CandleArt from '../components/CandleArt';
 import heroFallback from '../assets/hero.png';
 import placeholderImage from '../assets/placeholder.svg';
 import axios from 'axios';
@@ -167,7 +179,7 @@ const Home = () => {
 
   return (
     <div className="home-container">
-      {/* Hero Section - Full Screen */}
+      {/* Hero Section - Luxury Editorial Split */}
       <section
         className="promotion-background split-reveal"
         style={{
@@ -178,15 +190,48 @@ const Home = () => {
           })`,
         }}
       >
-          <div className="hero">
+        <div className="hero">
           <div className="hero-content stagger-item">
-            <h1 className="welcome-title">Welcome to Nard Candles</h1>
-            <p className="welcome-description">Bringing warmth and light into your home with our handcrafted, all-natural candles.</p>
-            <Link to="/products" className="cta-button">
-              Shop Now
-              <span className="button-glow"></span>
-            </Link>
+            <div className="hero-eyebrow">
+              <span className="hero-eyebrow-rule" />
+              <span>Hand-Poured Atelier · Addis Ababa</span>
+            </div>
+            <h1 className="welcome-title">
+              Sculpted Light
+              <span className="welcome-title-accent">&amp; Rare Botanicals</span>
+            </h1>
+            <p className="welcome-description">
+              {currentPromo?.description ||
+                'Small-batch natural beeswax and soy candles crafted in warm bronze hues to transform quiet evenings into rituals.'}
+            </p>
+            <div className="hero-actions">
+              <Link to="/products" className="cta-button">
+                Explore Collection
+              </Link>
+              <Link to="/custom-orders" className="hero-secondary-link">
+                Bespoke Atelier &rarr;
+              </Link>
+            </div>
           </div>
+
+          {promotions.length > 1 && (
+            <div className="hero-slide-controls" aria-label="Hero showcase slides">
+              {promotions.map((promo, index) => (
+                <button
+                  key={promo.id || index}
+                  type="button"
+                  onClick={() => setCurrentPromotion(index)}
+                  className={`hero-slide-dot ${index === currentPromotion ? 'active' : ''}`}
+                  aria-label={`View featured story ${index + 1}`}
+                >
+                  <span>0{index + 1}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="hero-scroll-cue" aria-hidden="true">
+          <span />
         </div>
       </section>
 
@@ -232,7 +277,7 @@ const Home = () => {
       <section className="discover-section split-reveal">
         <div className="section-container">
           <div className="discover-header stagger-item">
-        <h2>Discover Nard Candles</h2>
+            <h2>Discover Nard Candles</h2>
             <p>Experience the art of candle making through our curated collection of videos</p>
           </div>
           
@@ -281,9 +326,11 @@ const Home = () => {
         ) : (
             <div className="no-videos-message stagger-item">
               <div className="message-content">
-                <i className="video-icon">🎥</i>
-            <p>No videos available at the moment. Please check back later.</p>
-          </div>
+                <span className="video-icon" aria-hidden="true">
+                  <FaFilm />
+                </span>
+                <p>No videos available at the moment. Please check back later.</p>
+              </div>
             </div>
           )}
         </div>
@@ -298,36 +345,42 @@ const Home = () => {
               <p>Want something unique? Design your own custom candle with our personalized service.</p>
               <ul className="custom-features">
                 <li className="stagger-item">
-                  <span className="feature-icon">🎨</span>
+                  <span className="feature-icon" aria-hidden="true"><FaPalette /></span>
                   Choose Your Colors
                 </li>
                 <li className="stagger-item">
-                  <span className="feature-icon">🌺</span>
+                  <span className="feature-icon" aria-hidden="true"><FaSpa /></span>
                   Select Your Scent
                 </li>
                 <li className="stagger-item">
-                  <span className="feature-icon">🎁</span>
+                  <span className="feature-icon" aria-hidden="true"><FaGift /></span>
                   Custom Packaging
                 </li>
                 <li className="stagger-item">
-                  <span className="feature-icon">✨</span>
+                  <span className="feature-icon" aria-hidden="true"><FaGem /></span>
                   Add Special Decorations
                 </li>
               </ul>
               <Link to="/custom-orders" className="custom-order-button stagger-item">
                 Start Designing
-                <span className="button-arrow">→</span>
+                <span className="button-arrow">&rarr;</span>
               </Link>
             </div>
             <div className="custom-order-image stagger-item">
               <div className="image-container">
                 <div className="floating-elements">
-                  <div className="float-item candle-1"></div>
-                  <div className="float-item candle-2"></div>
-                  <div className="float-item flower-1">🌸</div>
-                  <div className="float-item flower-2">🌺</div>
-                  <div className="float-item star-1">✨</div>
-                  <div className="float-item star-2">✨</div>
+                  <div className="float-item float-sprig-top">
+                    <CandleArt variant="botanical-sprig" size="sm" />
+                  </div>
+                  <div className="float-item float-candle-primary">
+                    <CandleArt variant="ribbed-pillar" size="md" />
+                  </div>
+                  <div className="float-item float-candle-jar">
+                    <CandleArt variant="amber-jar" size="md" />
+                  </div>
+                  <div className="float-item float-sprig-bottom">
+                    <CandleArt variant="botanical-sprig" size="sm" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -349,17 +402,17 @@ const Home = () => {
         </p>
               <div className="mission-values">
                 <div className="value-item stagger-item">
-                  <span className="value-icon">🌿</span>
+                  <span className="value-icon" aria-hidden="true"><FaLeaf /></span>
                   <h3>Sustainability</h3>
                   <p>Eco-friendly materials and processes</p>
                 </div>
                 <div className="value-item stagger-item">
-                  <span className="value-icon">💝</span>
+                  <span className="value-icon" aria-hidden="true"><FaHeart /></span>
                   <h3>Quality</h3>
                   <p>Premium ingredients and craftsmanship</p>
                 </div>
                 <div className="value-item stagger-item">
-                  <span className="value-icon">🏡</span>
+                  <span className="value-icon" aria-hidden="true"><FaHome /></span>
                   <h3>Comfort</h3>
                   <p>Creating peaceful home environments</p>
                 </div>
@@ -376,9 +429,15 @@ const Home = () => {
             <div className="story-image stagger-item">
               <div className="image-frame">
                 <div className="floating-elements">
-                  <div className="story-element candle-making"></div>
-                  <div className="story-element workshop"></div>
-                  <div className="story-element nature"></div>
+                  <div className="float-item story-candle-left">
+                    <CandleArt variant="bronze-pillar" size="lg" />
+                  </div>
+                  <div className="float-item story-candle-center">
+                    <CandleArt variant="ribbed-pillar" size="md" />
+                  </div>
+                  <div className="float-item story-candle-right">
+                    <CandleArt variant="amber-jar" size="sm" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -415,8 +474,8 @@ const Home = () => {
           <div className="decorative-line"></div>
           <div className="usp-grid">
             <div className="usp-item stagger-item">
-              <div className="usp-icon">
-                <span>🌿</span>
+              <div className="usp-icon" aria-hidden="true">
+                <FaLeaf />
               </div>
               <h3>100% Natural Ingredients</h3>
               <p>Pure, sustainable materials for a clean burn</p>
@@ -429,8 +488,8 @@ const Home = () => {
               </div>
             </div>
             <div className="usp-item stagger-item">
-              <div className="usp-icon">
-                <span>🎨</span>
+              <div className="usp-icon" aria-hidden="true">
+                <FaPalette />
               </div>
               <h3>Handcrafted with Love</h3>
               <p>Each candle is uniquely made with care</p>
@@ -443,8 +502,8 @@ const Home = () => {
               </div>
             </div>
             <div className="usp-item stagger-item">
-              <div className="usp-icon">
-                <span>♻️</span>
+              <div className="usp-icon" aria-hidden="true">
+                <FaRecycle />
               </div>
               <h3>Eco-friendly Packaging</h3>
               <p>Sustainable and recyclable materials</p>
@@ -457,8 +516,8 @@ const Home = () => {
               </div>
             </div>
             <div className="usp-item stagger-item">
-              <div className="usp-icon">
-                <span>🌺</span>
+              <div className="usp-icon" aria-hidden="true">
+                <FaSpa />
               </div>
               <h3>Wide Range of Scents</h3>
               <p>Something for every preference</p>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { apiUrl, resolveMediaUrl } from '../config/api';
+import { FaShoppingBag } from 'react-icons/fa';
+import { apiUrl, formatBirr, resolveMediaUrl } from '../config/api';
 import './CartPage.css';
 
 const CartPage = () => {
@@ -143,7 +144,9 @@ const CartPage = () => {
       <div className="cart-container">
         <h1>Your Cart</h1>
         <div className="empty-cart">
-          <div className="empty-cart-icon">🛒</div>
+          <div className="empty-cart-icon" aria-hidden="true">
+            <FaShoppingBag />
+          </div>
           <p>Your cart is empty</p>
           <Link to="/" className="continue-shopping">Continue Shopping</Link>
         </div>
@@ -168,7 +171,7 @@ const CartPage = () => {
             
             <div className="item-details">
               <h3>{item.product_name}</h3>
-              <p className="item-price">${item.price.toFixed(2)}</p>
+              <p className="item-price">{formatBirr(item.price)}</p>
             </div>
             
             <div className="quantity-controls">
@@ -185,7 +188,7 @@ const CartPage = () => {
             </div>
             
             <div className="item-subtotal">
-              ${(item.price * item.quantity).toFixed(2)}
+              {formatBirr(item.price * item.quantity)}
             </div>
             
             <button 
@@ -202,7 +205,7 @@ const CartPage = () => {
       <div className="cart-summary">
         <div className="summary-row">
           <span>Subtotal:</span>
-          <span>${calculateTotal()}</span>
+          <span>{formatBirr(calculateTotal())}</span>
         </div>
         <div className="summary-row">
           <span>Shipping:</span>
@@ -210,7 +213,7 @@ const CartPage = () => {
         </div>
         <div className="summary-row total">
           <span>Total:</span>
-          <span>${calculateTotal()}</span>
+          <span>{formatBirr(calculateTotal())}</span>
         </div>
         
         <button className="checkout-button" onClick={handleCheckout}>

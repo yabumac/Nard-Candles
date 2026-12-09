@@ -4,7 +4,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PaymentDebug from '../components/PaymentDebug';
 import { motion, AnimatePresence } from 'framer-motion';
-import { apiUrl } from '../config/api';
+import { apiUrl, formatBirr, notifyCartUpdated, parseJsonResponse } from '../config/api';
 import './MyCart.css';
 
 const MyCart = () => {
@@ -130,6 +130,7 @@ const MyCart = () => {
                 item.id === itemId ? { ...item, quantity: newQuantity } : item
                 )
             );
+            notifyCartUpdated();
         } catch (err) {
             setError('Error updating quantity: ' + err.message);
             console.error('Error updating quantity:', err);
@@ -155,6 +156,7 @@ const MyCart = () => {
             }
             
             setCartItems(prevItems => prevItems.filter(item => item.id !== itemId));
+            notifyCartUpdated();
         } catch (err) {
             setError('Error removing item: ' + err.message);
             console.error('Error removing item:', err);
@@ -176,6 +178,7 @@ const MyCart = () => {
             }
             
             setCartItems([]);
+            notifyCartUpdated();
         } catch (err) {
             setError('Error clearing cart: ' + err.message);
             console.error('Error clearing cart:', err);
@@ -248,12 +251,13 @@ const MyCart = () => {
             const response = await fetch(apiUrl('api/initiate-payment'), {
                 method: 'POST',
                 headers: {
+                    'Accept': 'application/json',
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 }
             });
             
-            const data = await response.json();
+            const data = await parseJsonResponse(response);
             logDebug('payment', { action: 'response', status: response.status, data });
             
             // Update debug data with server response
@@ -262,17 +266,22 @@ const MyCart = () => {
                 serverResponse: data
             }));
             
-            if (data.success) {
-                setCheckoutStatus('Payment initiated! Opening payment gateway...');
-                
-                // Store the transaction reference for later lookup
+            if (response.ok && data.success) {
                 localStorage.setItem('last_payment_tx_ref', data.tx_ref);
                 localStorage.setItem('current_tx_ref', data.tx_ref);
-                
-                // Get the payment URL
+
+                if (data.demo_mode || !data.payment_url) {
+                    setCheckoutStatus(data.message || 'Order confirmed! Redirecting to your order receipt...');
+                    setCartItems([]);
+                    notifyCartUpdated();
+                    setTimeout(() => {
+                        navigate('/my-orders');
+                    }, 1200);
+                    return;
+                }
+
+                setCheckoutStatus('Payment initiated! Opening payment gateway...');
                 const paymentUrl = data.payment_url;
-                
-                // Use window.open for direct user activation which is more reliable
                 const paymentTab = window.open(paymentUrl, '_blank');
                 
                 if (!paymentTab || paymentTab.closed || typeof paymentTab.closed === 'undefined') {
@@ -399,7 +408,7 @@ const MyCart = () => {
                                     >
                                 <div className="cart-item-details">
                                     <h3>{item.product_name}</h3>
-                                    <p className="price">${parseFloat(item.price).toFixed(2)}</p>
+                                    <p className="price">{formatBirr(item.price)}</p>
                                 </div>
                                 <div className="cart-item-actions">
                                     <div className="quantity-control">
@@ -415,7 +424,7 @@ const MyCart = () => {
                                         </button>
                                     </div>
                                     <p className="item-total">
-                                        ${(parseFloat(item.price) * item.quantity).toFixed(2)}
+                                        {formatBirr(parseFloat(item.price) * item.quantity)}
                                     </p>
                                     <button 
                                         className="remove-btn"
@@ -435,7 +444,7 @@ const MyCart = () => {
                         >
                         <div className="cart-total">
                             <span>Total:</span>
-                            <span>${total.toFixed(2)}</span>
+                            <span>{formatBirr(total)}</span>
                         </div>
                         
                         <div className="cart-actions">

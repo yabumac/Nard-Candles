@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { apiUrl } from '../config/api';
+import { apiUrl, formatBirr } from '../config/api';
 import LoginModal from '../components/auth/LoginModal';
 import './MyOrders.css';
 
@@ -12,6 +12,7 @@ const MyOrders = () => {
     const [paymentStatus, setPaymentStatus] = useState(null);
     const [checkingPayment, setCheckingPayment] = useState(false);
     const [showLoginModal, setShowLoginModal] = useState(false);
+    const [activeReceipt, setActiveReceipt] = useState(null);
     const { user } = useAuth();
     
     useEffect(() => {
@@ -262,285 +263,15 @@ const MyOrders = () => {
             receiptDetails.phone = receiptData.phone_number || user?.phone_number || 'N/A';
         }
         
-        // Create the receipt HTML content
-        const receiptHTML = `
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Nard Candles - Payment Receipt</title>
-                <style>
-                    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-                    body { 
-                        font-family: 'Poppins', sans-serif; 
-                        max-width: 800px; 
-                        margin: 0 auto; 
-                        padding: 20px;
-                        color: #333;
-                        line-height: 1.6;
-                    }
-                    .receipt-container {
-                        margin-top: 30px;
-                        border: 1px solid #e0e0e0;
-                        border-radius: 10px;
-                        overflow: hidden;
-                        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-                    }
-                    .receipt-header {
-                        background-color: #4a90e2;
-                        color: white;
-                        padding: 25px;
-                        text-align: center;
-                    }
-                    .receipt-header h1 {
-                        margin: 0;
-                        font-size: 28px;
-                        font-weight: 600;
-                    }
-                    .receipt-logo {
-                        text-align: center;
-                        margin-bottom: 20px;
-                        font-size: 40px;
-                        font-weight: bold;
-                        color: #333;
-                    }
-                    .receipt-body {
-                        padding: 25px;
-                    }
-                    .receipt-success {
-                        text-align: center;
-                        color: #2e7d32;
-                        font-size: 24px;
-                        font-weight: 600;
-                        margin-bottom: 25px;
-                        border-bottom: 1px solid #e8f5e9;
-                        padding-bottom: 15px;
-                    }
-                    .receipt-success i {
-                        font-size: 36px;
-                        display: block;
-                        margin-bottom: 10px;
-                    }
-                    .receipt-detail {
-                        margin-bottom: 30px;
-                    }
-                    .receipt-row {
-                        display: flex;
-                        margin-bottom: 12px;
-                        border-bottom: 1px dashed #f0f0f0;
-                        padding-bottom: 12px;
-                    }
-                    .receipt-row:last-child {
-                        border-bottom: none;
-                    }
-                    .receipt-label {
-                        font-weight: 500;
-                        width: 180px;
-                        color: #666;
-                    }
-                    .receipt-value {
-                        flex: 1;
-                        font-weight: 400;
-                    }
-                    .receipt-footer {
-                        text-align: center;
-                        margin-top: 30px;
-                        color: #666;
-                        font-size: 14px;
-                    }
-                    .receipt-footer p {
-                        margin: 5px 0;
-                    }
-                    .highlight {
-                        background-color: #f8f9fa;
-                        padding: 15px;
-                        border-radius: 5px;
-                        margin-top: 20px;
-                    }
-                    .highlight p {
-                        margin: 0;
-                        font-weight: 500;
-                    }
-                    .note {
-                        background-color: #fff8e1;
-                        color: #f57c00;
-                        padding: 15px;
-                        border-radius: 5px;
-                        margin-top: 20px;
-                        border-left: 4px solid #f57c00;
-                    }
-                    .note p {
-                        margin: 0;
-                        font-weight: 500;
-                    }
-                    .verification-note {
-                        background-color: #e8f5e9;
-                        padding: 15px;
-                        border-radius: 5px;
-                        margin-top: 20px;
-                        border-left: 4px solid #2e7d32;
-                        font-size: 15px;
-                    }
-                    .status-update-note {
-                        background-color: #e3f2fd;
-                        padding: 15px;
-                        border-radius: 5px;
-                        margin-top: 20px;
-                        border-left: 4px solid #1976d2;
-                        font-size: 15px;
-                    }
-                    .tx-highlight {
-                        font-weight: 600;
-                        font-family: monospace;
-                        background: #f5f5f5;
-                        padding: 3px 5px;
-                        border-radius: 3px;
-                    }
-                    @media print {
-                        body {
-                            padding: 0;
-                            margin: 0;
-                        }
-                        .receipt-container {
-                            border: none;
-                            box-shadow: none;
-                        }
-                        .print-btn {
-                            display: none;
-                        }
-                    }
-                    .print-btn {
-                        background-color: #4a90e2;
-                        color: white;
-                        border: none;
-                        padding: 10px 20px;
-                        border-radius: 5px;
-                        cursor: pointer;
-                        font-size: 16px;
-                        margin-top: 20px;
-                        font-weight: 500;
-                        display: block;
-                        margin: 20px auto;
-                    }
-                    .print-btn:hover {
-                        background-color: #3a7abf;
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="receipt-logo">
-                    NARD CANDLES
-                </div>
-                
-                <div class="receipt-container">
-                    <div class="receipt-header">
-                        <h1>${isIncompleteData ? 'Transaction Verification' : 'Payment Receipt'}</h1>
-                    </div>
-                    
-                    <div class="receipt-body">
-                        <div class="receipt-success">
-                            <span style="font-size: 48px;">✓</span>
-                            <div>${isIncompleteData ? 'Transaction Recorded' : 'Payment Successful'}</div>
-                        </div>
-                        
-                        <div class="receipt-detail">
-                            <div class="receipt-row">
-                                <div class="receipt-label">Transaction Reference:</div>
-                                <div class="receipt-value"><span class="tx-highlight">${receiptDetails.tx_ref}</span></div>
-                            </div>
-                            
-                            <div class="receipt-row">
-                                <div class="receipt-label">Date:</div>
-                                <div class="receipt-value">${receiptDetails.date}</div>
-                            </div>
-                            
-                            ${!isIncompleteData ? `
-                            <div class="receipt-row">
-                                <div class="receipt-label">Amount:</div>
-                                <div class="receipt-value">${receiptDetails.amount} ${receiptDetails.currency}</div>
-                            </div>
-                            <div class="receipt-row">
-                                <div class="receipt-label">Payment Method:</div>
-                                <div class="receipt-value">Chapa Payment Gateway</div>
-                            </div>
-                            <div class="receipt-row">
-                                <div class="receipt-label">Customer:</div>
-                                <div class="receipt-value">${receiptDetails.first_name} ${receiptDetails.last_name}</div>
-                            </div>
-                            <div class="receipt-row">
-                                <div class="receipt-label">Email:</div>
-                                <div class="receipt-value">${receiptDetails.email}</div>
-                            </div>
-                            ` : ''}
-                        </div>
-                        
-                        ${isIncompleteData ? `
-                        <div class="verification-note">
-                            <p><strong>Transaction ID Verification Only</strong></p>
-                            <p>This document verifies that transaction reference <span class="tx-highlight">${receiptDetails.tx_ref}</span> has been recorded in our system. Please keep this reference for tracking your order.</p>
-                            <p>For full payment details, please check your bank statement or Chapa payment confirmation.</p>
-                        </div>
-                        ` : `
-                        <div class="highlight">
-                            <p>Your order has been confirmed and is being processed.</p>
-                        </div>
-                        `}
-                        
-                        ${receiptDetails.originalStatus === 'pending' ? `
-                        <div class="status-update-note">
-                            <p><strong>Order Status Update</strong></p>
-                            <p>Your order status has been changed from "pending" to "completed".</p>
-                            <p>You will receive an email confirmation shortly with all your order details.</p>
-                        </div>
-                        ` : ''}
-                    </div>
-                </div>
-                
-                <button class="print-btn" onclick="window.print()">Print ${isIncompleteData ? 'Verification' : 'Receipt'}</button>
-                
-                <div class="receipt-footer">
-                    <p>Thank you for shopping with Nard Candles!</p>
-                    <p>If you have any questions about your order, please contact us.</p>
-                    <p>&copy; ${new Date().getFullYear()} Nard Candles. All rights reserved.</p>
-                </div>
-                
-                <script>
-                    // Auto-print for convenience
-                    setTimeout(function() {
-                        // Only show print dialog if no popups are blocked
-                        if (window.print) {
-                            // window.print();
-                        }
-                    }, 1000);
-                </script>
-            </body>
-            </html>
-        `;
-        
-        // Use a more reliable method to open in a new tab without being blocked
-        try {
-            // Create a Blob containing the HTML content
-            const blob = new Blob([receiptHTML], { type: 'text/html' });
-            
-            // Create an object URL for the blob
-            const blobUrl = URL.createObjectURL(blob);
-            
-            // Create an anchor element to open in new tab
-            const receiptLink = document.createElement('a');
-            receiptLink.href = blobUrl;
-            receiptLink.target = '_blank';
-            receiptLink.rel = 'noopener noreferrer';
-            document.body.appendChild(receiptLink);
-            receiptLink.click();
-            
-            // Clean up
-            setTimeout(() => {
-                document.body.removeChild(receiptLink);
-                URL.revokeObjectURL(blobUrl);
-            }, 100);
-        } catch (error) {
-            console.error('Error opening receipt:', error);
-            alert('Failed to open the receipt. Please try again.');
-        }
+        // Display crisp in-app receipt modal reliably without browser popup blockers
+        setActiveReceipt({
+            ...receiptDetails,
+            isIncompleteData,
+            items: Array.isArray(receiptData.items) ? receiptData.items : [],
+            paymentMethod: receiptData.payment_method === 'chapa-demo'
+                ? 'Atelier Demo Checkout (ETB)'
+                : 'Chapa Payment Gateway',
+        });
     };
 
     if (!user) {
@@ -669,9 +400,9 @@ const MyOrders = () => {
                                     <div key={index} className="order-item">
                                         <div className="item-details">
                                             <p className="item-name">{item.product_name}</p>
-                                            <p className="item-price">${parseFloat(item.price).toFixed(2)} × {item.quantity}</p>
+                                            <p className="item-price">{formatBirr(item.price)} &times; {item.quantity}</p>
                                         </div>
-                                        <p className="item-total">${(parseFloat(item.price) * item.quantity).toFixed(2)}</p>
+                                        <p className="item-total">{formatBirr(parseFloat(item.price) * item.quantity)}</p>
                                     </div>
                                 ))}
                             </div>
@@ -679,7 +410,7 @@ const MyOrders = () => {
                             <div className="order-footer">
                                 <div className="order-total">
                                     <span>Total:</span>
-                                    <span>${parseFloat(order.total_amount).toFixed(2)}</span>
+                                    <span>{formatBirr(order.total_amount)}</span>
                                 </div>
                                 
                                 <div className="order-actions">
@@ -695,21 +426,24 @@ const MyOrders = () => {
                                     )}
                                     
                                     {order.status.toLowerCase() === 'completed' && (
-                                        <button className="btn-reorder">Buy Again</button>
+                                        <Link to="/products" className="btn-reorder">Buy Again</Link>
                                     )}
                                     
                                     {order.tx_ref && (
                                         <button 
+                                            type="button"
                                             className="btn-verify"
                                             onClick={() => {
-                                                // Create a simple receipt with the transaction reference
                                                 const receiptData = {
                                                     tx_ref: order.tx_ref,
                                                     amount: order.total_amount,
                                                     currency: 'ETB',
                                                     status: order.status,
+                                                    payment_method: order.payment_method,
+                                                    items: order.order_items,
                                                     first_name: order.customer_name?.split(' ')[0] || '',
-                                                    last_name: order.customer_name?.split(' ').slice(1).join(' ') || ''
+                                                    last_name: order.customer_name?.split(' ').slice(1).join(' ') || '',
+                                                    email: order.customer_email || user?.email || '',
                                                 };
                                                 openChapaReceipt(receiptData);
                                             }}
@@ -721,6 +455,91 @@ const MyOrders = () => {
                             </div>
                         </div>
                     ))}
+                </div>
+            )}
+
+            {activeReceipt && (
+                <div className="receipt-modal-backdrop" onClick={() => setActiveReceipt(null)}>
+                    <div className="receipt-modal" role="dialog" aria-modal="true" aria-label="Payment Receipt" onClick={(e) => e.stopPropagation()}>
+                        <div className="receipt-modal-header">
+                            <div>
+                                <span className="receipt-brand-label">NARD CANDLES</span>
+                                <h2>{activeReceipt.isIncompleteData ? 'Transaction Verification' : 'Official Payment Receipt'}</h2>
+                            </div>
+                            <button
+                                type="button"
+                                className="receipt-close-btn"
+                                onClick={() => setActiveReceipt(null)}
+                                aria-label="Close receipt"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <div className="receipt-modal-body">
+                            <div className="receipt-badge-row">
+                                <span className="receipt-status-pill">
+                                    {activeReceipt.isIncompleteData ? 'Transaction Recorded' : 'Payment Successful'}
+                                </span>
+                            </div>
+
+                            <div className="receipt-grid">
+                                <div className="receipt-detail-row">
+                                    <span>Transaction Ref</span>
+                                    <strong>{activeReceipt.tx_ref}</strong>
+                                </div>
+                                <div className="receipt-detail-row">
+                                    <span>Date</span>
+                                    <strong>{activeReceipt.date}</strong>
+                                </div>
+                                {!activeReceipt.isIncompleteData && (
+                                    <>
+                                        <div className="receipt-detail-row">
+                                            <span>Total Amount</span>
+                                            <strong>{formatBirr(activeReceipt.amount)}</strong>
+                                        </div>
+                                        <div className="receipt-detail-row">
+                                            <span>Payment Method</span>
+                                            <strong>{activeReceipt.paymentMethod}</strong>
+                                        </div>
+                                        {(activeReceipt.first_name || activeReceipt.last_name) && (
+                                            <div className="receipt-detail-row">
+                                                <span>Customer</span>
+                                                <strong>{`${activeReceipt.first_name} ${activeReceipt.last_name}`.trim()}</strong>
+                                            </div>
+                                        )}
+                                        {activeReceipt.email && (
+                                            <div className="receipt-detail-row">
+                                                <span>Email</span>
+                                                <strong>{activeReceipt.email}</strong>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+
+                            {activeReceipt.items?.length > 0 && (
+                                <div className="receipt-items-box">
+                                    <h4>Items Included</h4>
+                                    {activeReceipt.items.map((item, idx) => (
+                                        <div key={idx} className="receipt-item-line">
+                                            <span>{item.product_name} &times; {item.quantity}</span>
+                                            <span>{formatBirr(parseFloat(item.price) * item.quantity)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            <div className="receipt-modal-actions">
+                                <button type="button" className="btn-print-receipt" onClick={() => window.print()}>
+                                    Print Receipt
+                                </button>
+                                <button type="button" className="btn-close-receipt" onClick={() => setActiveReceipt(null)}>
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

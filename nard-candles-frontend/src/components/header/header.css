@@ -128,24 +128,41 @@
 /* Cart Badge */
 .cart-nav-link {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cart-icon-loading {
+  animation: cartIconPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes cartIconPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
 }
 
 .cart-badge {
-  position: absolute;
-  top: -6px;
-  right: -14px;
-  background: linear-gradient(135deg, var(--nard-accent), var(--nard-accent-dark));
-  color: #ffffff;
-  font-size: 0.68rem;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-left: 0.1rem;
+  background: linear-gradient(135deg, var(--nard-accent), var(--nard-accent-dark));
+  color: #ffffff;
+  font-size: 0.7rem;
+  line-height: 1;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(138, 91, 60, 0.35);
+  box-shadow: 0 2px 8px rgba(138, 91, 60, 0.3);
 }
 
 /* Login Button */

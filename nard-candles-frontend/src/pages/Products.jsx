@@ -5,7 +5,7 @@ import AddToCartButton from '../components/AddToCartButton';
 import BuyNowButton from '../components/BuyNowButton';
 import LoginModal from '../components/auth/LoginModal';
 import placeholderImage from '../assets/placeholder.svg';
-import { apiUrl, resolveMediaUrl } from '../config/api';
+import { apiUrl, formatBirr, notifyCartUpdated, resolveMediaUrl } from '../config/api';
 import './Products.css';
 
 const Products = () => {
@@ -126,7 +126,8 @@ const Products = () => {
             }
         })
         .then(() => {
-            window.location.href = '/checkout';
+            notifyCartUpdated();
+            window.location.href = '/my-cart';
         })
         .catch(error => {
             console.error('Error adding to cart:', error);
@@ -198,7 +199,6 @@ const Products = () => {
                                     <img 
                                         src={product.image}
                                         alt={product.name}
-                                        loading="lazy"
                                         onError={(e) => {
                                             e.currentTarget.onerror = null;
                                             e.currentTarget.src = placeholderImage;
@@ -207,7 +207,7 @@ const Products = () => {
                                 </div>
                                 <div className="product-details">
                                     <h2>{product.name}</h2>
-                                    <p className="product-price">${parseFloat(product.price).toFixed(2)}</p>
+                                    <p className="product-price">{formatBirr(product.price)}</p>
                                 </div>
                             </div>
                         ))}
@@ -255,7 +255,7 @@ const Products = () => {
                         <div className="popup-text-content">
                             <h2>{selectedProduct.name}</h2>
                             <p className="product-description">{selectedProduct.description}</p>
-                            <p className="product-price">${parseFloat(selectedProduct.price).toFixed(2)}</p>
+                            <p className="product-price">{formatBirr(selectedProduct.price)}</p>
                             <div className="product-buttons">
                                 <AddToCartButton product={selectedProduct} />
                                 <BuyNowButton product={selectedProduct} />

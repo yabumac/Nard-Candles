@@ -70,7 +70,7 @@
                     <tr>
                         <td>{{ $products->firstItem() + $index }}</td>
                         <td>{{ $product->name }}</td>
-                        <td>${{ $product->price }}</td>
+                        <td>{{ number_format($product->price, 2) }} Birr</td>
                         <td>
                             <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editProductModal-{{ $product->id }}">Edit</button>
 
