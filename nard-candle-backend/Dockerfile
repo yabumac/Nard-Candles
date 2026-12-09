@@ -25,11 +25,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache mod_rewrite and set DocumentRoot to Laravel's public directory
-RUN a2enmod rewrite
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
-    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && sed -ri -e 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+RUN a2enmod rewrite \
+    && printf '%s\n' \
+      '<VirtualHost *:80>' \
+      '    DocumentRoot /var/www/html/public' \
+      '    <Directory /var/www/html/public>' \
+      '        Options -MultiViews -Indexes +FollowSymLinks' \
+      '        AllowOverride All' \
+      '        Require all granted' \
+      '    </Directory>' \
+      '    ErrorLog ${APACHE_LOG_DIR}/error.log' \
+      '    CustomLog ${APACHE_LOG_DIR}/access.log combined' \
+      '</VirtualHost>' \
+      > /etc/apache2/sites-available/000-default.conf
 
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

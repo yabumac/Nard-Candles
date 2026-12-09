@@ -1,10 +1,24 @@
-# Allow direct access to confirm-payment.php
+# Allow direct access to confirm-payment.php while forwarding Laravel /api/* routes
+<IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     RewriteRule ^confirm-payment$ confirm-payment.php [L]
+
+    # Forward all other /api/* requests to Laravel front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ /index.php [L]
 </IfModule>
 
 # Ensure PHP files are processed correctly
 <FilesMatch "\.php$">
     SetHandler application/x-httpd-php
-</FilesMatch> 
+</FilesMatch>
