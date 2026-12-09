@@ -8,10 +8,10 @@
 .contact-content {
   display: grid;
   grid-template-columns: 1fr 1.35fr;
-  background: #ffffff;
-  border-radius: 24px;
+  background: rgba(255, 253, 250, 0.94);
+  border-radius: 14px;
   border: 1px solid var(--nard-border);
-  box-shadow: var(--nard-shadow-lg);
+  box-shadow: var(--nard-shadow-md);
   overflow: hidden;
   position: relative;
 }

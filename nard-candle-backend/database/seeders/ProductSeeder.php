@@ -16,93 +16,109 @@ class ProductSeeder extends Seeder
         $products = [
             [
                 'name' => 'Lavender Bliss',
-                'image' => 'images/mostSold1.jpg', // Full path to the image
+                'image' => 'images/candle1.jpg',
                 'price' => 1500,
-                'description' => 'A soothing lavender candle, perfect for relaxation.',
-                'category_id' => 1 // Assuming 'Relaxation' category
+                'description' => 'Soothing notes of highland lavender, white tea, and soft beeswax poured into matte ceramic.',
+                'category_id' => 1
             ],
             [
                 'name' => 'Vanilla Dream',
-                'image' => 'images/candle2.jpg', // Full path to the image
+                'image' => 'images/candle4.jpg',
                 'price' => 1400,
-                'description' => 'A warm vanilla candle that brings comfort to any room.',
-                'category_id' => 2 // Assuming 'Comfort' category
+                'description' => 'Warm Madagascar vanilla bean folded with oat milk and amber in a sculpted beeswax pillar.',
+                'category_id' => 2
             ],
             [
                 'name' => 'Citrus Sunrise',
-                'image' => 'images/mostSold2.jpg', // Full path to the image
+                'image' => 'images/candle3.jpg',
                 'price' => 1300,
-                'description' => 'A refreshing citrus scent to energize your day.',
-                'category_id' => 1 // Assuming 'Energy' category
+                'description' => 'Bright bergamot zest, pressed sweet orange, and sunlit neroli in warm terracotta clay.',
+                'category_id' => 1
             ],
             [
                 'name' => 'Ocean Breeze',
-                'image' => 'images/candle4.jpg', // Full path to the image
+                'image' => 'images/candle5.jpg',
                 'price' => 1600,
-                'description' => 'A crisp ocean scent to freshen up your space.',
-                'category_id' => 2 // Assuming 'Freshness' category
+                'description' => 'Crisp mineral sea salt, sun-bleached driftwood, and wild white sage in matte stoneware.',
+                'category_id' => 2
             ],
             [
                 'name' => 'Rose Garden',
-                'image' => 'images/mostSold5.jpg', // Full path to the image
+                'image' => 'images/candle9.jpg',
                 'price' => 1800,
-                'description' => 'A floral blend of roses, bringing the essence of a blooming garden to your space.',
-                'category_id' => 1 // Assuming 'Floral' category
+                'description' => 'Velvet damask rose petals balanced with peony and soft sandalwood in muted sage clay.',
+                'category_id' => 1
             ],
             [
                 'name' => 'Spiced Apple',
-                'image' => 'images/mostSold6.jpg', // Full path to the image
+                'image' => 'images/candle6.jpg',
                 'price' => 1200,
-                'description' => 'A cozy scent of spiced apples, perfect for autumn evenings.',
-                'category_id' => 2 // Assuming 'Autumn' category
+                'description' => 'Crisp orchard apple, warm clove bud, and crushed cinnamon poured into chestnut amber glass.',
+                'category_id' => 2
             ],
             [
                 'name' => 'Eucalyptus Mint',
-                'image' => 'images/mostliked1.jpg', // Full path to the image
+                'image' => 'images/candle2.jpg',
                 'price' => 1700,
-                'description' => 'A refreshing eucalyptus and mint blend for rejuvenation.',
-                'category_id' => 1 // Assuming 'Relaxation' category
+                'description' => 'Cool steamed eucalyptus, crushed spearmint leaf, and smoky oak in translucent walnut glass.',
+                'category_id' => 1
             ],
             [
                 'name' => 'Pumpkin Spice',
-                'image' => 'images/candle9.jpg', // Full path to the image
+                'image' => 'images/candle7.jpg',
                 'price' => 1500,
-                'description' => 'A comforting aroma of pumpkin and spices, perfect for fall.',
-                'category_id' => 2 // Assuming 'Autumn' category
+                'description' => 'Toasted nutmeg, golden beeswax honeycomb, and brown sugar hearth warmth.',
+                'category_id' => 2
             ],
             [
                 'name' => 'Tropical Paradise',
-                'image' => 'images/mostliked3.jpg', // Full path to the image
+                'image' => 'images/botanical_duo.jpg',
                 'price' => 1900,
-                'description' => 'A fruity and floral mix to transport you to a tropical island.',
-                'category_id' => 1 // Assuming 'Tropical' category
+                'description' => 'Warm neroli blossom, ylang-ylang, and creamy coconut milk poured into dual ceramic vessels.',
+                'category_id' => 1
             ],
             [
                 'name' => 'Sandalwood Serenity',
-                'image' => 'images/candle5.jpg', // Full path to the image
+                'image' => 'images/candle8.jpg',
                 'price' => 2000,
-                'description' => 'An earthy, warm sandalwood scent to bring calm to your space.',
-                'category_id' => 2 // Assuming 'Earthy' category
+                'description' => 'Earthy Mysore sandalwood, frankincense resin, and smoked oak in textured espresso stoneware.',
+                'category_id' => 2
             ],
-
             [
                 'name' => 'Cedarwood Hearth',
-                'image' => 'images/candle7.jpg', // Full path to the image
+                'image' => 'images/linen_gift.jpg',
                 'price' => 2000,
-                'description' => 'An earthy, warm cedarwood scent crafted to ground evening spaces.',
-                'category_id' => 2 // Assuming 'Earthy' category
+                'description' => 'Aged atlas cedar, earthy vetiver root, and warm amber presented with keepsake linen ribbon.',
+                'category_id' => 2
             ]
         ];
 
-        // Migrate any existing seeded rows away from legacy watermarked/duplicate entries cleanly
-        Product::where('image', 'images/mostliked2.jpg')->delete();
-        Product::where('name', 'Sandalwood Serenity')->where('image', 'images/candle7.jpg')->delete();
+        // Safely point existing catalog rows to cohesive warm stone-plaster candle imagery in-place
+        $legacyMap = [
+            'Lavender Bliss' => ['image' => 'images/candle1.jpg', 'price' => 1500],
+            'Vanilla Dream' => ['image' => 'images/candle4.jpg', 'price' => 1400],
+            'Citrus Sunrise' => ['image' => 'images/candle3.jpg', 'price' => 1300],
+            'Ocean Breeze' => ['image' => 'images/candle5.jpg', 'price' => 1600],
+            'Rose Garden' => ['image' => 'images/candle9.jpg', 'price' => 1800],
+            'Spiced Apple' => ['image' => 'images/candle6.jpg', 'price' => 1200],
+            'Eucalyptus Mint' => ['image' => 'images/candle2.jpg', 'price' => 1700],
+            'Pumpkin Spice' => ['image' => 'images/candle7.jpg', 'price' => 1500],
+            'Tropical Paradise' => ['image' => 'images/botanical_duo.jpg', 'price' => 1900],
+            'Sandalwood Serenity' => ['image' => 'images/candle8.jpg', 'price' => 2000],
+            'Cedarwood Hearth' => ['image' => 'images/linen_gift.jpg', 'price' => 2000],
+        ];
+
+        Product::where('image', 'images/candle7.jpg')
+            ->where('name', 'Sandalwood Serenity')
+            ->update(['name' => 'Cedarwood Hearth']);
 
         foreach ($products as $product) {
-            Product::updateOrCreate(
-                ['name' => $product['name'], 'image' => $product['image']],
-                $product
-            );
+            $existing = Product::where('name', $product['name'])->first();
+            if ($existing) {
+                $existing->update($product);
+            } else {
+                Product::create($product);
+            }
         }
     }
 

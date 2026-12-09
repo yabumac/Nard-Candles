@@ -22,44 +22,60 @@ import {
   FaRecycle,
 } from 'react-icons/fa';
 import CandleArt from '../components/CandleArt';
-import heroFallback from '../assets/hero.png';
+import heroImage from '../assets/hero.png';
 import placeholderImage from '../assets/placeholder.svg';
 import axios from 'axios';
-import { apiUrl, resolveMediaUrl } from '../config/api';
+import { apiUrl, formatBirr, getCandleNotes, resolveMediaUrl } from '../config/api';
+
+const DEFAULT_FEATURED_PRICES = {
+  'lavender bliss': 1500,
+  'vanilla dream': 1400,
+  'citrus sunrise': 1300,
+  'rose elegance': 1800,
+  'jasmine whisper': 1600,
+  'minty fresh': 1400,
+  'cedarwood calm': 2000,
+  'amber spice': 1900,
+  'sweet pea': 1500,
+};
 
 const Home = () => {
   const navigate = useNavigate();
-  const [promotions, setPromotions] = useState([]);
-  const [currentPromotion, setCurrentPromotion] = useState(0);
   const [featuredCandles, setFeaturedCandles] = useState([]);
   const [videos, setVideos] = useState([]);
   const observerRef = useRef(null);
 
   useEffect(() => {
-    fetch(apiUrl('api/promotions'))
-      .then((response) => response.json())
-      .then((data) => setPromotions(Array.isArray(data) ? data : []))
-      .catch((error) => console.error('Error fetching promotions:', error));
-  }, []);
-
-  useEffect(() => {
-    if (promotions.length <= 1) return;
-    const interval = setInterval(() => {
-      setCurrentPromotion((prevIndex) => (prevIndex + 1) % promotions.length);
-    }, 7000);
-    return () => clearInterval(interval);
-  }, [promotions]);
-
-  useEffect(() => {
     const fetchFeaturedProducts = async () => {
       try {
-        const response = await axios.get(apiUrl('api/featured_products'));
+        const [featRes, prodRes] = await Promise.allSettled([
+          axios.get(apiUrl('api/featured_products')),
+          axios.get(apiUrl('api/products')),
+        ]);
 
-        if (Array.isArray(response.data) && response.data.length > 0) {
-          const processedProducts = response.data.map(product => ({
-            ...product,
-            image: resolveMediaUrl(product.image, placeholderImage)
-          }));
+        const priceByName = { ...DEFAULT_FEATURED_PRICES };
+        if (prodRes.status === 'fulfilled' && Array.isArray(prodRes.value.data)) {
+          prodRes.value.data.forEach((p) => {
+            if (p?.name && p?.price) {
+              priceByName[p.name.trim().toLowerCase()] = p.price;
+            }
+          });
+        }
+
+        if (
+          featRes.status === 'fulfilled' &&
+          Array.isArray(featRes.value.data) &&
+          featRes.value.data.length > 0
+        ) {
+          const processedProducts = featRes.value.data.map((product, index) => {
+            const nameKey = String(product.name || '').trim().toLowerCase();
+            return {
+              ...product,
+              price: product.price || priceByName[nameKey] || 1400 + (index % 4) * 200,
+              notes: getCandleNotes(product.name),
+              image: resolveMediaUrl(product.image, placeholderImage),
+            };
+          });
           setFeaturedCandles(processedProducts);
         }
       } catch (error) {
@@ -69,8 +85,6 @@ const Home = () => {
 
     fetchFeaturedProducts();
   }, []);
-
-  const currentPromo = promotions[currentPromotion];
 
   useEffect(() => {
     const fetchYouTubeVideos = async () => {
@@ -179,19 +193,13 @@ const Home = () => {
 
   return (
     <div className="home-container">
-      {/* Hero Section - Frosted Luxury Atelier */}
+      {/* Hero Section - Single Full-Screen Architectural Sanctuary */}
       <section
-        className="promotion-background split-reveal"
-        style={{
-          backgroundImage: `url(${
-            currentPromo?.media
-              ? resolveMediaUrl(currentPromo.media, heroFallback)
-              : heroFallback
-          })`,
-        }}
+        className="promotion-background"
+        style={{ backgroundImage: `url(${heroImage})` }}
       >
         <div className="hero">
-          <div className="hero-content stagger-item">
+          <div className="hero-content">
             <div className="hero-eyebrow">
               <span className="hero-eyebrow-rule" />
               <span>Atelier No. 01 · Hand-Poured in Addis</span>
@@ -201,79 +209,56 @@ const Home = () => {
               <span className="welcome-title-accent">&amp; Quiet Rituals</span>
             </h1>
             <p className="welcome-description">
-              {currentPromo?.description ||
-                'Small-batch golden beeswax, raw botanicals, and unbleached cotton wicks—poured slowly by hand for serene evenings.'}
+              Small-batch golden beeswax, raw botanicals, and unbleached cotton wicks poured slowly by hand.
             </p>
-            <div className="hero-meta-strip">
-              <span>100% Natural Wax</span>
-              <span>Small-Batch Poured</span>
-              <span>45–60 Hr Burn</span>
-            </div>
             <div className="hero-actions">
               <Link to="/products" className="cta-button">
-                Explore Collection
-              </Link>
-              <Link to="/custom-orders" className="hero-secondary-link">
-                Bespoke Atelier &rarr;
+                Shop Now
               </Link>
             </div>
           </div>
-
-          {promotions.length > 1 && (
-            <div className="hero-slide-controls" aria-label="Hero showcase slides">
-              {promotions.map((promo, index) => (
-                <button
-                  key={promo.id || index}
-                  type="button"
-                  onClick={() => setCurrentPromotion(index)}
-                  className={`hero-slide-dot ${index === currentPromotion ? 'active' : ''}`}
-                  aria-label={`View featured story ${index + 1}`}
-                >
-                  <span>0{index + 1}</span>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
         <div className="hero-scroll-cue" aria-hidden="true">
-          <span />
+          <span className="hero-scroll-dot" />
+          <span className="hero-scroll-stem" />
         </div>
       </section>
 
-      {/* Featured Products with Cloud Transition */}
+      {/* Featured Products - Minimalist Sandstone Gallery */}
       <section className="gallery">
         <div className="gallery-content">
-          <h2 className="stagger-item">Our Featured Candles</h2>
-          <div className="featured-products-container">
-        <div className="gallery-scroll">
-          {featuredCandles.map((candle) => (
-                <div 
-                  key={candle.id} 
-                  className="gallery-item stagger-item"
-                  onClick={handleProductClick}
-                >
-                  <div className="product-image-container">
-              <img 
-                src={candle.image} 
-                alt={candle.name}
-                onError={(e) => handleImageError(e, candle.image)}
-              />
-                    <div className="product-overlay">
-                      <span className="view-details">View Details</span>
-                    </div>
-                  </div>
-                  <div className="product-details">
-                    <h3>{candle.name}</h3>
-                    {/* <p className="product-price">${parseFloat(candle.price).toFixed(2)}</p> */}
-                  </div>
+          <div className="gallery-header-editorial stagger-item">
+            <span className="gallery-eyebrow">Curated Pourings</span>
+            <h2>Featured Candles</h2>
+          </div>
+          <div className="gallery-scroll">
+            {featuredCandles.map((candle) => (
+              <div
+                key={candle.id}
+                className="gallery-item stagger-item"
+                onClick={handleProductClick}
+              >
+                <div className="product-image-container">
+                  <img
+                    src={candle.image}
+                    alt={candle.name}
+                    onError={(e) => handleImageError(e, candle.image)}
+                  />
                 </div>
-              ))}
-            </div>
-            <div className="view-all-products">
-              <Link to="/products" className="view-all-button">
-                View All Products
-              </Link>
-            </div>
+                <div className="product-details">
+                  <div className="product-details-row">
+                    <h3>{candle.name}</h3>
+                    <span className="featured-price">{formatBirr(candle.price)}</span>
+                  </div>
+                  <p className="featured-notes">{candle.notes}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="view-all-products">
+            <Link to="/products" className="view-all-button">
+              View All Products
+            </Link>
           </div>
         </div>
       </section>

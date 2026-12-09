@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'; 
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faBoxOpen, faClipboardList, faBlog, faPhone, faInfoCircle, faUser, faSignInAlt, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/AuthContext';
@@ -15,9 +15,22 @@ const Header = ({ cartProducts = [] }) => {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const [isLoadingCart, setIsLoadingCart] = useState(false);
-  
+  const [isScrolled, setIsScrolled] = useState(false);
+
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHomePage = location.pathname === '/';
+
+  // Morph header from full-bleed transparent on hero into frosted pill on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname]);
 
   // Fetch cart count and keep synchronized on cart updates
   useEffect(() => {
@@ -126,14 +139,20 @@ const Header = ({ cartProducts = [] }) => {
     return () => document.removeEventListener('click', closeOnClickOutside);
   }, [isMenuOpen, isProfileOpen]);
 
+  const headerModeClass = isScrolled
+    ? 'header--scrolled'
+    : isHomePage
+    ? 'header--transparent'
+    : 'header--inner';
+
   return (
-    <header className="header">
+    <header className={`header ${headerModeClass}`}>
       <div className="container">
         <div className="main-nav">
-          <div className="logo-container">
+          <Link to="/" className="logo-container" onClick={closeMenus}>
             <img src={logo} alt="Nard Candles Logo" className="logo" />
             <h1 className="logo-text">Nard Candles</h1>
-          </div>
+          </Link>
 
           {/* Hamburger Menu */}
           <div className="hamburger" onClick={toggleMenu}>

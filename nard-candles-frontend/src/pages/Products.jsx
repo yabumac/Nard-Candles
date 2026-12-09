@@ -5,7 +5,7 @@ import AddToCartButton from '../components/AddToCartButton';
 import BuyNowButton from '../components/BuyNowButton';
 import LoginModal from '../components/auth/LoginModal';
 import placeholderImage from '../assets/placeholder.svg';
-import { apiUrl, formatBirr, notifyCartUpdated, resolveMediaUrl } from '../config/api';
+import { apiUrl, formatBirr, getCandleNotes, notifyCartUpdated, resolveMediaUrl } from '../config/api';
 import './Products.css';
 
 const Products = () => {
@@ -206,8 +206,11 @@ const Products = () => {
                                     />
                                 </div>
                                 <div className="product-details">
-                                    <h2>{product.name}</h2>
-                                    <p className="product-price">{formatBirr(product.price)}</p>
+                                    <div className="product-details-row">
+                                        <h2>{product.name}</h2>
+                                        <p className="product-price">{formatBirr(product.price)}</p>
+                                    </div>
+                                    <p className="product-notes">{getCandleNotes(product.name)}</p>
                                 </div>
                             </div>
                         ))}

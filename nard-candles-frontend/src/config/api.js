@@ -79,3 +79,31 @@ export function formatBirr(amount) {
 export function notifyCartUpdated() {
   window.dispatchEvent(new CustomEvent('cartUpdated'));
 }
+
+const CANDLE_NOTES_MAP = {
+  'lavender bliss': 'lavender · white tea · beeswax',
+  'vanilla dream': 'warm vanilla · oat milk · amber',
+  'citrus sunrise': 'bergamot · sweet orange · neroli',
+  'ocean breeze': 'sea salt · driftwood · white sage',
+  'rose garden': 'damask rose · peony · musk',
+  'rose elegance': 'damask rose · warm cedar · honey',
+  'spiced apple': 'baked apple · clove · cinnamon',
+  'eucalyptus mint': 'eucalyptus · crushed mint · pine',
+  'pumpkin spice': 'nutmeg · brown sugar · woodsmoke',
+  'tropical paradise': 'neroli · ylang-ylang · coconut',
+  'sandalwood serenity': 'sandalwood · resin · smoked oak',
+  'cedarwood hearth': 'cedarwood · vetiver · charred oak',
+  'cedarwood calm': 'atlas cedar · moss · frankincense',
+  'jasmine whisper': 'night jasmine · tuberose · linen',
+  'minty fresh': 'spearmint · green tea · bergamot',
+  'amber spice': 'ambergris · cardamom · patchouli',
+  'sweet pea': 'sweet blossom · pear · soft cotton',
+};
+
+/**
+ * Return curated three-note botanical scent descriptions matching luxury candle cards.
+ */
+export function getCandleNotes(name = '') {
+  const key = String(name).trim().toLowerCase();
+  return CANDLE_NOTES_MAP[key] || 'beeswax · botanical oils · warm wood';
+}

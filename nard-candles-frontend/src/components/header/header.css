@@ -1,14 +1,48 @@
-/* Luxury Editorial Header */
+/* Dynamic Scene-Blending -> Frosted Pill Editorial Header */
 .header {
   width: 100%;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 1000;
-  background: rgba(250, 247, 243, 0.92);
+  transition:
+    top 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.header--transparent {
+  background: linear-gradient(180deg, rgba(24, 18, 14, 0.38) 0%, rgba(24, 18, 14, 0) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.header--inner {
+  background: rgba(248, 245, 241, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(172, 128, 93, 0.18);
-  box-shadow: 0 4px 24px rgba(34, 27, 22, 0.05);
+  border: 1px solid transparent;
+  border-bottom-color: rgba(172, 128, 93, 0.18);
+  box-shadow: 0 4px 20px rgba(34, 27, 22, 0.04);
+}
+
+.header--scrolled {
+  top: 14px;
+  width: min(1160px, calc(100% - 2rem));
+  border-radius: 999px;
+  background: rgba(249, 246, 241, 0.84);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(172, 128, 93, 0.3);
+  box-shadow:
+    0 16px 42px rgba(24, 18, 14, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
 .header .container {
@@ -20,6 +54,12 @@
   align-items: center;
   justify-content: space-between;
   position: relative;
+  transition: height 0.35s ease, padding 0.35s ease;
+}
+
+.header--scrolled .container {
+  height: 62px;
+  padding: 0 1.5rem;
 }
 
 .main-nav {
@@ -35,27 +75,44 @@
   align-items: center;
   gap: 0.75rem;
   flex-shrink: 0;
+  text-decoration: none;
 }
 
 .logo {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
   border-radius: 50%;
   padding: 2px;
   background: #ffffff;
   border: 1px solid rgba(172, 128, 93, 0.25);
   box-shadow: 0 2px 10px rgba(172, 128, 93, 0.12);
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+.header--scrolled .logo {
+  width: 36px;
+  height: 36px;
 }
 
 .logo-text {
   margin: 0;
   font-family: var(--nard-font-serif);
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--nard-ink);
   white-space: nowrap;
+  transition: color 0.3s ease, font-size 0.3s ease;
+}
+
+.header--scrolled .logo-text {
+  font-size: 1.28rem;
+}
+
+.header--transparent .logo-text {
+  color: #fcf8f2;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
 }
 
 /* Navigation */
@@ -79,9 +136,9 @@
 
 .nav-links li a {
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   color: #3d322a;
   display: inline-flex;
   align-items: center;
@@ -90,6 +147,37 @@
   position: relative;
   transition: color 0.25s ease;
   white-space: nowrap;
+}
+
+.header--transparent .nav-links li a {
+  color: rgba(252, 248, 242, 0.94);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.28);
+}
+
+.header--transparent .nav-links li a svg {
+  color: #ead7c3;
+  opacity: 0.92;
+}
+
+.header--transparent .nav-links li a:hover {
+  color: #ffffff;
+}
+
+.header--transparent .hamburger span {
+  background-color: #fcf8f2;
+}
+
+.header--transparent .login-btn {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: none;
+}
+
+.header--transparent .profile-icon {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.48);
+  color: #ffffff;
 }
 
 .nav-links li a svg {

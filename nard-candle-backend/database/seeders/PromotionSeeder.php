@@ -11,24 +11,14 @@ class PromotionSeeder extends Seeder
     {
         $promotions = [
             [
-                'title' => 'New Arrival - Lavender Candles',
-                'description' => 'Small-batch beeswax and pure botanicals poured by hand for quiet evenings.',
+                'title' => 'Sculpted Light & Quiet Rituals',
+                'description' => 'Small-batch golden beeswax, raw botanicals, and unbleached cotton wicks poured slowly by hand.',
                 'media' => 'images/hero.png',
                 'is_selected' => true,
             ],
-            [
-                'title' => 'Handcrafted Artisan Collection',
-                'description' => 'Warm natural wax vessels and unbleached cotton wicks crafted in Addis Ababa.',
-                'media' => 'images/hero1.png',
-                'is_selected' => true,
-            ],
-            [
-                'title' => 'Signature Aromatherapy Series',
-                'description' => 'Slow-burning amber and cedarwood blends poured to soften every room.',
-                'media' => 'images/hero3.png',
-                'is_selected' => true,
-            ],
         ];
+
+        Promotion::where('media', '!=', 'images/hero.png')->update(['is_selected' => false]);
 
         foreach ($promotions as $promotion) {
             Promotion::updateOrCreate(

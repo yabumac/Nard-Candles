@@ -53,9 +53,16 @@ class WebPaymentController extends Controller
             $txRef = uniqid('order_');
 
             // Get user info from the authenticated user
-            $firstName = $user->first_name ?? $user->name ?? 'Customer';
-            $lastName = $user->last_name ?? '';
-            $phoneNumber = !empty($user->phone_number) ? $user->phone_number : '0911000000';
+            $firstName = trim((string) ($user->first_name ?? $user->name ?? 'Customer')) ?: 'Customer';
+            $lastName = trim((string) ($user->last_name ?? '')) ?: 'Customer';
+            $rawPhone = preg_replace('/[\s\-().]+/', '', (string) ($user->phone_number ?? ''));
+            if (strpos($rawPhone, '+251') === 0) {
+                $rawPhone = '0' . substr($rawPhone, 4);
+            } elseif (strpos($rawPhone, '251') === 0 && strlen($rawPhone) === 12) {
+                $rawPhone = '0' . substr($rawPhone, 3);
+            }
+            $validChapaPhone = preg_match('/^0[79]\d{8}$/', $rawPhone) ? $rawPhone : null;
+            $phoneNumber = $validChapaPhone ?: ($user->phone_number ?: 'N/A');
             $email = $user->email;
             
             // Email Debug Information
@@ -149,20 +156,24 @@ class WebPaymentController extends Controller
                 ]);
             }
 
-            // IMPORTANT: Construct the exact payload format Chapa expects
+            // IMPORTANT: Construct Chapa payload strictly with validated optional fields
             $data = [
                 'amount' => number_format((float) $totalAmount, 2, '.', ''),
                 'currency' => "ETB",
                 'email' => $email,
                 'first_name' => $firstName,
-                'last_name' => $lastName ?: 'Customer',
-                'phone_number' => $phoneNumber,
+                'last_name' => $lastName,
                 'tx_ref' => $txRef,
                 'customization' => [
                     'title' => 'Nard Candles',
                     'description' => 'Payment for candle order',
                 ],
             ];
+
+            // Chapa validates phone_number as optional: only send if formatted cleanly as 09xxxxxxxx or 07xxxxxxxx
+            if ($validChapaPhone !== null) {
+                $data['phone_number'] = $validChapaPhone;
+            }
 
             $frontendUrl = rtrim((string) env('FRONTEND_URL', ''), '/');
             if ($frontendUrl && filter_var($frontendUrl . '/my-orders', FILTER_VALIDATE_URL)) {

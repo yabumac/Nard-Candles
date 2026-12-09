@@ -64,6 +64,20 @@ select {
   font-family: var(--nard-font-sans);
 }
 
+.app-main--home {
+  padding-top: 0;
+}
+
+.app-main--inner {
+  padding-top: 76px;
+}
+
+@media (max-width: 960px) {
+  .app-main--inner {
+    padding-top: 68px;
+  }
+}
+
 a {
   color: inherit;
 }
