@@ -6,7 +6,7 @@
             <div class="sidebar-brand-icon">
                 <img src="{{ asset('assets/logo.png') }}" alt="Nard Candles Logo" class="brand-logo">
             </div>
-            <div class="sidebar-brand-text ml-2" style="color: #f6efe7; font-size: 1rem; letter-spacing: 0.08em;">NARD ATELIER</div>
+            <div class="sidebar-brand-text ml-2" style="color: #f6efe7; font-size: 1rem; letter-spacing: 0.08em;">NARD CANDLES</div>
         </a>
 
         <hr class="sidebar-divider my-0">

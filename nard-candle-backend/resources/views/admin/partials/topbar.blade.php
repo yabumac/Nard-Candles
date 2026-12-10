@@ -3,11 +3,7 @@
         <i class="fa fa-bars"></i>
     </button>
 
-    <div class="d-none d-sm-flex align-items-center">
-        <span class="badge px-3 py-2" style="background: rgba(172, 128, 93, 0.14); color: #8a5b3c; border-radius: 999px; font-weight: 600; letter-spacing: 0.04em;">
-            Atelier Operations · ETB (Birr)
-        </span>
-    </div>
+    <div class="d-none d-sm-flex align-items-center"></div>
 
     <!-- Topbar Navbar -->
     <ul class="navbar-nav ml-auto align-items-center">

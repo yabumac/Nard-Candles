@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>@yield('title', 'Nard Candles Atelier — Admin')</title>
+    <title>@yield('title', 'Nard Candles — Admin')</title>
     <link href="{{ asset('/NardAdmin/css/sb-admin-2.css') }}" rel="stylesheet">
     <link href="/NardAdmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
