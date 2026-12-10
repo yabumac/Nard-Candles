@@ -46,12 +46,16 @@ class AdminDashboardController extends Controller
             $labels[] = $date->format('M Y');
         }
 
-        // Get all products with stock information
+        // Get all products with stock information and normalize any legacy < 100 price cleanly
         $products = Product::select('id', 'name', 'price', 'stock', 'created_at')
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($product) {
-                $product->stock = $product->stock ?? 0; // Set default stock to 0 if null
+                $product->stock = $product->stock ?? 0;
+                if ((float) $product->price > 0 && (float) $product->price < 100) {
+                    $product->price = floor((float) $product->price) * 100;
+                    $product->save();
+                }
                 return $product;
             });
 

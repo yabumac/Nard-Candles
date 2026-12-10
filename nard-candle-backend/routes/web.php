@@ -56,6 +56,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     })->name('admin.order');
 
     Route::get('/admin/checkin', [OrderController::class, 'checkin'])->name('admin.checkin');
+    Route::get('/admin/orders/{id}', [OrderController::class, 'show'])->name('admin.orders.show');
+    Route::post('/admin/orders/{id}/complete', [OrderController::class, 'markAsCompleted'])->name('admin.orders.complete');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('product', [ProductController::class, 'index'])->name('product');
@@ -71,13 +73,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/custom-orders/complete/{id}', [CustomOrderController::class, 'complete'])->name('custom-orders.complete');
 
 
-    // Route for Post
-    Route::get('/admin/post', function () {
-        return view('admin.post');
-    })->name('admin.post');
-
-
-    // Route for Profile
+    // Custom order & profile routes
     Route::get('/admin/profile', function () {
         return view('admin.profile');
     })->name('admin.profile');
@@ -117,9 +113,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/youtube-videos/{youtubeVideo}', [YouTubeVideoController::class, 'show'])->name('admin.youtube-videos.show');
 
 
-    // Post management routes
+    // Post management routes (clean non-overlapping handlers)
     Route::get('/admin/post', [PostController::class, 'index'])->name('admin.post');
-    Route::post('/admin/post', [PostController::class, 'create'])->name('admin.post.create');
     Route::post('/admin/post', [PostController::class, 'store'])->name('admin.post.store');
     Route::get('/admin/post/{id}/edit', [PostController::class, 'edit'])->name('admin.post.edit');
     Route::put('/admin/post/{id}', [PostController::class, 'update'])->name('admin.post.update');

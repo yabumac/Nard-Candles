@@ -3,13 +3,15 @@
 @section('title', 'Product Management')
 
 @section('content')
-    <h1 class="h3 mb-4 text-gray-800">Products</h1>
-    <p>View and manage the products in the store.</p>
-
-    <!-- Button to trigger the modal for adding a product -->
-    <button type="button" class="btn btn-primary mb-4" data-toggle="modal" data-target="#addProductModal">
-        <i class="fas fa-plus-circle"></i> Add New Product
-    </button>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <div>
+            <h1 class="h3 mb-1">Products</h1>
+            <p class="text-muted mb-0">Manage catalog candles, descriptions, imagery, and whole Birr pricing.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addProductModal">
+            <i class="fas fa-plus-circle mr-1"></i> Add New Product
+        </button>
+    </div>
 
     <!-- Modal for adding a new product -->
     <div class="modal fade" id="addProductModal" tabindex="-1" role="dialog" aria-labelledby="addProductModalLabel" aria-hidden="true">
@@ -32,8 +34,8 @@
                                 <input type="text" class="form-control" id="name" name="name" required placeholder="Enter product name">
                             </div>
                             <div class="form-group col-md-6">
-                                <label for="price" class="font-weight-bold">Price</label>
-                                <input type="number" class="form-control" id="price" name="price" required placeholder="Enter product price">
+                                <label for="price" class="font-weight-bold">Price (Birr)</label>
+                                <input type="number" class="form-control" id="price" name="price" required placeholder="e.g. 1500">
                             </div>
                         </div>
                         <div class="form-group">
@@ -60,6 +62,7 @@
             <thead class="thead-dark">
                 <tr>
                     <th>No</th>
+                    <th>Photo</th>
                     <th>Name</th>
                     <th>Price</th>
                     <th>Action</th>
@@ -67,9 +70,17 @@
             </thead>
             <tbody>
                 @foreach ($products as $index => $product)
+                    @php
+                        $productImgUrl = Str::startsWith($product->image ?? '', ['http', 'images/', '/images/', 'storage/', '/storage/'])
+                            ? asset(ltrim($product->image, '/'))
+                            : asset('images/default-placeholder.png');
+                    @endphp
                     <tr>
                         <td>{{ $products->firstItem() + $index }}</td>
-                        <td>{{ $product->name }}</td>
+                        <td>
+                            <img src="{{ $productImgUrl }}" alt="{{ $product->name }}" class="rounded" style="width: 48px; height: 48px; object-fit: cover; border: 1px solid rgba(172,128,93,0.25);">
+                        </td>
+                        <td class="font-weight-bold">{{ $product->name }}</td>
                         <td>{{ number_format($product->price, 0) }} Birr</td>
                         <td>
                             <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editProductModal-{{ $product->id }}">Edit</button>

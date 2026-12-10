@@ -8,7 +8,7 @@
     <!-- Page Header -->
     <div class="row mb-4 align-items-center">
         <div class="col-md">
-            <h1 class="h3 text-gray-800 mb-0">📦 Order Check-in</h1>
+            <h1 class="h3 text-gray-800 mb-0"><i class="fas fa-receipt mr-2 text-primary"></i>Order Check-in</h1>
             <p class="text-muted mb-0">Manage and review all customer orders placed in the system.</p>
         </div>
         <div class="col-md-auto">
@@ -26,7 +26,7 @@
     <!-- Orders Card -->
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h6 class="mb-0 font-weight-bold">🗂 All Orders</h6>
+            <h6 class="mb-0 font-weight-bold"><i class="fas fa-list-alt mr-2"></i>All Orders</h6>
             <small>Total: {{ $orders->count() }} orders</small>
         </div>
         <div class="card-body p-0">
@@ -58,7 +58,7 @@
                                     @if(is_array($order->order_items))
                                         @foreach($order->order_items as $item)
                                             <div class="small">
-                                                {{ $item['name'] ?? 'Product' }}
+                                                {{ $item['product_name'] ?? $item['name'] ?? 'Candle' }}
                                                 <span class="badge badge-light">x{{ $item['quantity'] ?? 1 }}</span>
                                             </div>
                                         @endforeach
@@ -120,7 +120,7 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="orderDetailModalLabel">🧾 Order Details</h5>
+                <h5 class="modal-title" id="orderDetailModalLabel"><i class="fas fa-file-invoice mr-2"></i>Order Details</h5>
                 <button type="button" class="close text-white" data-dismiss="modal">
                     <span>&times;</span>
                 </button>
@@ -139,19 +139,20 @@
 @push('scripts')
 <script>
 $(function(){
-    // DataTables init
-    $('#ordersTable').DataTable({ order: [[8, 'desc']] });
+    if ($.fn && $.fn.DataTable) {
+        $('#ordersTable').DataTable({ order: [[8, 'desc']] });
+    }
 
     // Load order details via AJAX
-    $('.view-order').click(function(){
+    $(document).on('click', '.view-order', function(){
         const id = $(this).data('order-id');
         $('#orderDetailContent').text('Loading…');
-        $.getJSON(`/api/orders/${id}`, order => {
+        $.getJSON(`/admin/orders/${id}`, order => {
             let rows = '';
             if (Array.isArray(order.order_items)) {
                 order.order_items.forEach(i => {
                     rows += `<tr>
-                        <td>${i.name||'N/A'}</td>
+                        <td>${i.product_name||i.name||'Candle'}</td>
                         <td>${i.quantity||1}</td>
                         <td>${Math.round(i.price||0).toLocaleString()} Birr</td>
                         <td>${Math.round((i.price||0)*(i.quantity||1)).toLocaleString()} Birr</td>
@@ -208,11 +209,32 @@ $(function(){
             $('#orderDetailContent').html('<div class="alert alert-danger">Unable to load order details.</div>');
         });
     });
+
+    $(document).on('click', '.mark-completed', function(){
+        const id = $(this).data('order-id');
+        $.ajax({
+            url: `/admin/orders/${id}/complete`,
+            type: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            success: function() { window.location.reload(); },
+            error: function() { alert('Unable to update order status.'); }
+        });
+    });
+
+    $('#printOrderDetail').on('click', function(){ window.print(); });
 });
 
-// Stub CSV export & print
-function exportToCSV(){ alert('CSV export not implemented yet.'); }
-function printOrder(id){ window.open(`/admin/orders/print/${id}`, '_blank'); }
+function exportToCSV() {
+    const rows = Array.from(document.querySelectorAll('#ordersTable tr')).map(tr =>
+        Array.from(tr.querySelectorAll('th,td')).slice(0, 9).map(td => `"${td.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`).join(',')
+    );
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nard-orders.csv';
+    a.click();
+}
+function printOrder(){ window.print(); }
 </script>
 @endpush
 @endsection

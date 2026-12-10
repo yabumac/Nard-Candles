@@ -52,7 +52,7 @@
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">{{ number_format($annualRevenue, 0) }} Birr</div>
                                         </div>
                                         <div class="col-auto">
-                                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                            <i class="fas fa-coins fa-2x text-gray-300"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -230,18 +230,18 @@
                 data: {
                     labels: monthLabels,
                     datasets: [{
-                        label: 'Monthly Earnings ($)',
+                        label: 'Monthly Earnings (Birr)',
                         data: monthlyData,
                         fill: true,
-                        borderColor: '#4e73df',
-                        backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                        borderColor: '#8a5b3c',
+                        backgroundColor: 'rgba(172, 128, 93, 0.14)',
                         tension: 0.3,
                         pointRadius: 3,
-                        pointBackgroundColor: '#4e73df',
-                        pointBorderColor: '#4e73df',
+                        pointBackgroundColor: '#8a5b3c',
+                        pointBorderColor: '#8a5b3c',
                         pointHoverRadius: 5,
-                        pointHoverBackgroundColor: '#4e73df',
-                        pointHoverBorderColor: '#4e73df',
+                        pointHoverBackgroundColor: '#8a5b3c',
+                        pointHoverBorderColor: '#8a5b3c',
                         pointHitRadius: 10,
                     }]
                 },
@@ -256,7 +256,7 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return '$ ' + context.raw.toLocaleString();
+                                    return Math.round(context.raw).toLocaleString() + ' Birr';
                                 }
                             }
                         }
@@ -276,7 +276,7 @@
                             beginAtZero: true,
                             ticks: {
                                 callback: function(value) {
-                                    return '$' + value.toLocaleString();
+                                    return Math.round(value).toLocaleString() + ' Birr';
                                 },
                                 font: {
                                     size: 12
@@ -318,7 +318,7 @@ function printReport() {
             table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
             th, td { padding: 12px; border: 1px solid #ddd; }
             th { background-color: #f8f9fc; }
-            h2, h3 { color: #4e73df; }
+            h2, h3 { color: #8a5b3c; }
             .mb-4 { margin-bottom: 1.5rem; }
             .text-center { text-align: center; }
             @media print {

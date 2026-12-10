@@ -11,6 +11,14 @@ class ProductController extends Controller
     // Show products list
     public function index()
     {
+        Product::where('price', '>', 0)
+            ->where('price', '<', 100)
+            ->get()
+            ->each(function ($product) {
+                $product->price = floor((float) $product->price) * 100;
+                $product->save();
+            });
+
         $products = Product::orderBy('created_at', 'desc')->paginate(7);
         return view('admin.product', compact('products'));
     }

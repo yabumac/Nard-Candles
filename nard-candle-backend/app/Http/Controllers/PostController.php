@@ -25,11 +25,11 @@ class PostController extends Controller
     // Store new post
 public function store(Request $request) {
     $request->validate([
-        'title' => 'required',
-        'short_description' => 'required',
-        'link' => 'required|url',
-        'media' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:4096', // Increased max size
-        'author' => 'nullable|string',
+        'title' => 'required|string|max:255',
+        'short_description' => 'required|string',
+        'link' => 'required|url|max:255',
+        'media' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+        'author' => 'nullable|string|max:255',
     ]);
 
     $mediaPath = null;
@@ -83,11 +83,30 @@ private function getHighQualityThumbnailFromVideo($link) {
     // Update post
     public function update(Request $request, $id) {
         $post = Post::findOrFail($id);
-        $post->update([
+
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'short_description' => 'required|string',
+            'link' => 'required|url|max:255',
+            'author' => 'nullable|string|max:255',
+            'media' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+        ]);
+
+        $updateData = [
             'title' => $request->title,
             'short_description' => $request->short_description,
             'link' => $request->link,
-        ]);
+            'author' => $request->author ?: $post->author,
+        ];
+
+        if ($request->hasFile('media')) {
+            $file = $request->file('media');
+            $fileName = time() . '_' . $file->getClientOriginalName();
+            $filePath = $file->storeAs('uploads', $fileName, 'public');
+            $updateData['media'] = '/storage/' . $filePath;
+        }
+
+        $post->update($updateData);
 
         return redirect()->route('admin.post')->with('success', 'Post updated successfully!');
     }

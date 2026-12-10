@@ -3,20 +3,22 @@
 @section('title', 'Post Management')
 
 @section('content')
-    <h1 class="h3 mb-4 text-gray-800">Post Management</h1>
-    <p>Create and manage blog posts or announcements.</p>
-
-    <!-- Button to trigger modal for adding a new post -->
-    <button class="btn btn-success mb-4" data-toggle="modal" data-target="#postModal">
-        + Add Post
-    </button>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <div>
+            <h1 class="h3 mb-1">Journal &amp; Blog Posts</h1>
+            <p class="text-muted mb-0">Publish and maintain candle-craft stories displayed on the storefront blog.</p>
+        </div>
+        <button class="btn btn-success" data-toggle="modal" data-target="#postModal">
+            <i class="fas fa-plus-circle mr-1"></i> Add Post
+        </button>
+    </div>
 
     <!-- List of existing posts as a table -->
     <div class="table-responsive">
         <table class="table table-bordered">
-            <thead class="thead-light">
+            <thead class="thead-dark">
                 <tr>
-                    <th>#</th> <!-- Changed from ID to # -->
+                    <th>#</th>
                     <th>Title</th>
                     <th>Description</th>
                     <th>Media</th>
@@ -26,25 +28,30 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($posts as $index => $post) <!-- Added $index -->
+                @foreach($posts as $index => $post)
+                    @php
+                        $mediaUrl = Str::startsWith($post->media ?? '', ['http', 'images/', '/images/', 'storage/', '/storage/'])
+                            ? asset(ltrim($post->media, '/'))
+                            : asset('images/default-placeholder.png');
+                    @endphp
                     <tr>
-                        <td>{{ $index + $posts->firstItem() }}</td> <!-- Incremental index -->
-                        <td>{{ $post->title }}</td>
-                        <td>{{ $post->short_description }}</td>
+                        <td>{{ $index + $posts->firstItem() }}</td>
+                        <td class="font-weight-bold">{{ $post->title }}</td>
+                        <td>{{ Str::limit($post->short_description, 120) }}</td>
                         <td>
                             @if($post->media)
-                                <img src="{{ asset($post->media) }}" alt="Post Media" class="img-thumbnail" width="100">
+                                <img src="{{ $mediaUrl }}" alt="Post Media" class="rounded" style="width: 72px; height: 54px; object-fit: cover; border: 1px solid rgba(172,128,93,0.25);">
                             @else
-                                <span>No Image</span>
+                                <span class="text-muted">No Image</span>
                             @endif
                         </td>
-                        <td>{{ $post->author ?? 'Admin' }}</td>
+                        <td>{{ $post->author ?? 'Nard Studio' }}</td>
                         <td>
-                            <a href="{{ $post->link }}" target="_blank" class="btn btn-link">View Post</a>
+                            <a href="{{ $post->link }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm" style="border-radius: 999px;">Source</a>
                         </td>
-                        <td>
+                        <td style="white-space: nowrap;">
                             <a href="{{ route('admin.post.edit', $post->id) }}" class="btn btn-primary btn-sm">Edit</a>
-                            <form method="POST" action="{{ route('admin.post.destroy', $post->id) }}" class="d-inline-block">
+                            <form method="POST" action="{{ route('admin.post.destroy', $post->id) }}" class="d-inline-block" onsubmit="return confirm('Delete this blog post?');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
@@ -100,8 +107,8 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="postDescription" class="font-weight-bold">Description</label>
-                            <input type="text" name="short_description" id="postDescription" class="form-control" required>
+                            <label for="postDescription" class="font-weight-bold">Article Summary / Body</label>
+                            <textarea name="short_description" id="postDescription" rows="4" class="form-control" required placeholder="Write the journal entry or article paragraphs..."></textarea>
                         </div>
 
                         <div class="form-group">
